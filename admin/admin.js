@@ -510,6 +510,11 @@ async function vueLigue(id) {
     l.saisons.length ? l.saisons.map((s) => el('div', { classe: 'fiche' },
       el('strong', {}, s.nom, ' ', el('span', { classe: 'doux' },
         [s.mode, s.debut && ('du ' + s.debut), s.fin && ('au ' + s.fin)].filter(Boolean).join(' · '))),
+      ' ', el('button', { classe: 'discret danger', onclick: () => {
+        if (confirmer('Supprimer la saison « ' + s.nom + ' » ? Équipes et matchs : rien ne revient.', 'SUPPRIMER')) {
+          agir('admin_supprimer_saison', { p_saison: s.id }, 'Saison supprimée.');
+        }
+      } }, 'Supprimer'),
       s.equipes.length ? el('ul', { classe: 'simple' }, s.equipes.map((e) => el('li', {}, e.nom, ' ',
         el('button', { classe: 'discret', onclick: () => {
           const n = window.prompt('Nouveau nom de l’équipe', e.nom);
