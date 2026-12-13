@@ -12,6 +12,8 @@ p { color: #9fb0cc; line-height: 1.4; }
 #magasins { display: grid; gap: 12px; margin-top: 28px; }
 .bouton { display: block; padding: 15px; border-radius: 14px; background: #1f6fff; color: #fff;
           font-weight: 600; text-decoration: none; }
+button.bouton { width: 100%; margin-top: 24px; border: 0; font-size: 1rem; font-family: inherit; cursor: pointer; }
+button.bouton:disabled { opacity: .6; cursor: default; }
 .bouton.secondaire { background: #18243d; color: #f2f5fa; }
 .lien { color: #6ea2ff; text-decoration: none; padding: 6px; }
 .note { font-size: .85rem; margin: 4px 0 0; }
