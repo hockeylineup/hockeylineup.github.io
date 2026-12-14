@@ -13,13 +13,13 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_CA">
   <meta property="og:site_name" content="EspaceLigue">
-  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=2">
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <meta property="og:title" content="EspaceLigue Hockey">
   <meta property="og:description" content="La gestion de ligues de hockey, simplement.">
-  <meta property="og:image" content="https://espaceligue.ca/marque/partage.png">
+  <meta property="og:image" content="https://espaceligue.ca/marque/partage.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -121,6 +121,7 @@
     header { display: flex; align-items: center; gap: 16px; padding: 20px 0; }
     header .marque { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
     header .marque img { height: 48px; width: auto; display: block; }
+    header .marque img.mot { height: 24px; }
     header nav { display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: .95rem; }
     header nav a { text-decoration: none; color: var(--doux); }
     header nav a:hover { color: var(--texte); }
@@ -178,6 +179,7 @@
       .vedette .actions { justify-content: center; }
       .vedette img.logo { max-width: 220px; grid-row: 1; }
       header .marque img { height: 32px; }
+      header .marque img.mot { height: 16px; }
       section.bloc { padding: 40px 0; }
       footer span { width: 100%; }
     }
@@ -192,7 +194,7 @@
 <body>
   <div class="page">
     <header>
-      <a class="marque" href="./"><img src="logo/logo-horizontal-sombre.svg" alt="EspaceLigue Hockey"></a>
+      <a class="marque" href="./"><img class="embleme" src="marque/embleme.png" alt="" width="48" height="48"><img class="mot" src="marque/mot-sombre.svg" alt="EspaceLigue"></a>
       <nav>
         <a href="en/" lang="en" hreflang="en">EN</a>
         <a class="contour" href="gerant/?langue=fr" aria-label="Espace gérant"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/></svg><span class="libelle">Espace gérant</span></a>
@@ -210,7 +212,7 @@
             <span>Télécharger : <a href="https://apps.apple.com/ca/app/id6812944212">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.lineup.mandam">Google Play</a></span>
           </div>
         </div>
-        <img class="logo" src="marque/icone-accueil.jpg" alt="Icône de l'app EspaceLigue Hockey" width="760" height="760">
+        <img class="logo" src="marque/icone-accueil.jpg?v=2" alt="Icône de l'app EspaceLigue Hockey" width="760" height="760">
       </div>
 
       <section class="bloc">
