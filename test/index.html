@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr-CA" data-haut="nuit">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EspaceLigue (essai)</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=2">
+<!-- Photos Unsplash (licence gratuite), affichées à distance : à héberger avec le site si la maquette est retenue.
+     Haut : Ye_QteEDO5U (patinoire la nuit), -ofOCf-jen4 (aréna) · Paiements : o0zXUnmxsA0 (patins)
+     Fin : byhpFPXLdy4 (lac) -->
+<style>
+  @font-face { font-family: Barlow; font-weight: 400; src: url(polices/Barlow-Regular.ttf); }
+  @font-face { font-family: Barlow; font-weight: 500; src: url(polices/Barlow-Medium.ttf); }
+  @font-face { font-family: Barlow; font-weight: 600; src: url(polices/Barlow-SemiBold.ttf); }
+  :root { --marine: #0a1836; --encre: #111c33; --gris: #5a6679; --filet: #d8dee7; --glace: #e9eef4; --bleu: #1b5fe0; --argent: #b9c6d8;
+    --cote: max(32px, calc((100vw - 1240px) / 2)); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: #fff; color: var(--encre); font: 400 18px/1.55 Barlow, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, dl, dd, dt { margin: 0; }
+  h1, h2 { font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 5vw, 72px); line-height: 1.06; }
+  h2 { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.1; }
+  img { display: block; }
+  a { color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 2px solid var(--bleu); outline-offset: 4px; }
+  .bouton { display: inline-block; padding: 14px 30px; background: var(--bleu); color: #fff; font-weight: 600; font-size: 17px; text-decoration: none; transition: background .15s; }
+  .bouton:hover { background: #0f48b8; }
+
+  header { position: sticky; top: 0; z-index: 5; height: 72px; padding: 0 var(--cote); display: flex; align-items: center; gap: 34px; background: var(--marine); color: #fff; font-size: 16px; font-weight: 500; }
+  header .marque { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+  header .marque img:first-child { height: 46px; width: auto; } header .marque img:last-child { height: 21px; width: auto; }
+  header a { text-decoration: none; } header a:hover { text-decoration: underline; }
+  header .marque:hover, header .bouton:hover { text-decoration: none; }
+  header .bouton { padding: 9px 20px; font-size: 16px; }
+
+  .haut { position: relative; isolation: isolate; overflow: hidden; height: clamp(620px, calc(100vh - 170px), 820px); padding: 64px var(--cote); color: #fff; background: #070d18; display: flex; align-items: flex-start; gap: 56px; }
+  .fond { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .haut::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(100deg, rgba(8,22,56,.72), rgba(10,30,78,.28) 60%, rgba(10,30,78,.18)); }
+  [data-haut=nuit] .fond.nuit, [data-haut=arena] .fond.arena { display: block; }
+  .fond.nuit { object-position: 50% 0; transform: scaleX(-1); } .fond.arena { object-position: 50% 60%; }
+  [data-haut=arena] .haut { align-items: flex-end; } [data-haut=arena] .haut::after { background: linear-gradient(to top, rgba(7,18,44,.94) 4%, rgba(8,22,54,.58) 48%, rgba(8,22,54,.34)); }
+  .haut > div { max-width: 700px; }
+  .haut p { margin: 18px 0 30px; font-size: 21px; line-height: 1.5; max-width: 30em; color: #e3eaf5; }
+  .haut .embleme { width: clamp(150px, 16vw, 224px); height: auto; flex: none; }
+  .agir { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; font-size: 17px; }
+
+  /* Les matchs, comme en tête d'un site de ligue */
+  .matchs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 var(--cote); border-bottom: 1px solid var(--filet); }
+  .matchs > div { padding: 20px 26px; border-left: 1px solid var(--filet); font-size: 17px; }
+  .matchs > div:last-child { border-right: 1px solid var(--filet); }
+  .matchs time, .matchs .quand { display: block; color: var(--gris); font-size: 15px; margin-bottom: 6px; }
+  .matchs p { display: flex; align-items: center; gap: 10px; line-height: 1.6; color: var(--gris); }
+  .matchs p.v { color: var(--encre); font-weight: 600; }
+  .matchs sup { font-size: .7em; line-height: 0; }
+  .matchs p i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); } .matchs b { margin-left: auto; font-weight: inherit; font-variant-numeric: tabular-nums; }
+
+  .app { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .app .gauche { padding: 110px 70px 110px var(--cote); }
+  .choix { margin-top: 44px; border-top: 1px solid var(--filet); }
+  .choix button { display: block; width: 100%; text-align: left; padding: 18px 0; border: 0; border-bottom: 1px solid var(--filet); background: none; cursor: pointer; font: inherit; color: var(--gris); }
+  .choix strong { display: block; font-weight: 500; font-size: 23px; line-height: 1.3; transition: color .15s; }
+  .choix span { display: none; margin-top: 6px; max-width: 30em; }
+  .choix button:hover strong, .choix [aria-selected=true] strong { color: var(--encre); }
+  .choix [aria-selected=true] span { display: block; }
+  .choix [aria-selected=true] { border-bottom-color: var(--bleu); }
+  .app .droite { background: var(--glace); display: flex; justify-content: center; align-items: end; overflow: hidden; padding-top: 80px; }
+  .ecran { width: 370px; aspect-ratio: 900 / 1540; overflow: hidden; border: 9px solid #0b0f18; border-bottom: 0; border-radius: 52px 52px 0 0; background: #0b0f18; }
+  .ecran img { width: 100%; height: auto; border-radius: 43px 43px 0 0; }
+
+  .paiements { display: grid; grid-template-columns: 1fr 1fr; background: var(--marine); color: #fff; }
+  .paiements .photo { min-height: 620px; background: linear-gradient(rgba(14,40,100,.34), rgba(14,40,100,.34)), url(https://images.unsplash.com/photo-1578742209329-d874efa53cb5?w=1500&q=80) 50% 62% / cover; }
+  .paiements .texte { padding: 110px var(--cote) 110px 80px; align-self: center; }
+  .paiements p { margin-top: 22px; color: #d3dcea; max-width: 29em; }
+
+  .roles { padding: 110px var(--cote); }
+  .roles dl { margin-top: 48px; border-top: 1px solid var(--encre); }
+  .roles dl > div { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--filet); }
+  .roles dt { font-size: 23px; font-weight: 500; line-height: 1.35; } .roles dd { color: #3d495d; font-size: 19px; }
+
+  .nous { position: relative; isolation: isolate; overflow: hidden; height: min(860px, 66vw); min-height: 700px; padding: 96px var(--cote); background: #dfe6ee; }
+  .fond.lac { display: block; }
+  .fond.lac { object-position: 50% 100%; }
+  .nous .deux, .questions { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; }
+  .nous p { font-size: 21px; line-height: 1.55; max-width: 33em; } .nous p + p { margin-top: 18px; }
+
+  .questions { padding-top: 110px; padding-bottom: 110px; padding-left: var(--cote); padding-right: var(--cote); }
+  .questions h3 { font-size: 20px; font-weight: 600; } .questions p { color: #3d495d; margin-top: 4px; } .questions div > div + div { margin-top: 32px; }
+
+  footer { background: var(--marine); color: var(--argent); padding: 80px var(--cote) 40px; font-size: 16px; }
+  footer .fin { display: flex; align-items: center; justify-content: space-between; gap: 50px; padding-bottom: 70px; }
+  footer .logo { display: flex; align-items: center; gap: 28px; } footer .logo img:first-child { width: 118px; height: auto; } footer .logo img:last-child { width: min(380px, 30vw); height: auto; }
+  footer .agir { color: #fff; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 30px; padding-top: 26px; border-top: 1px solid #2a3b60; } footer nav span { margin-right: auto; }
+  footer nav a { text-decoration: none; } footer nav a:hover { color: #fff; text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    :root { --cote: 22px; }
+    body { font-size: 17px; }
+    header { height: 62px; gap: 18px; } header .lien { display: none; } header .marque { gap: 10px; } header .marque img:first-child { height: 36px; } header .marque img:last-child { height: 17px; } header .bouton { padding: 8px 14px; font-size: 15px; }
+    .haut { flex-direction: column; gap: 22px; height: 780px; padding-top: 34px; padding-bottom: 34px; } [data-haut=arena] .haut { align-items: flex-start; justify-content: flex-end; }
+    .fond.nuit { object-position: 27% 0; transform: translateY(24%) scaleX(-1); -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); } .fond.arena { object-position: 42% 50%; } .haut::after { background: linear-gradient(rgba(8,22,56,.75), rgba(10,30,78,.2)); }
+    .haut .embleme { width: 108px; } .haut p { font-size: 18px; margin: 12px 0 22px; }
+    .agir { gap: 18px 26px; } .agir .bouton { width: 100%; text-align: center; } .haut > div, footer .agir { width: 100%; }
+    .matchs { display: flex; overflow-x: auto; padding: 0; scroll-snap-type: x mandatory; } .matchs > div { flex: 0 0 210px; scroll-snap-align: start; padding: 18px 22px; } .matchs > div:first-child { border-left: 0; }
+    .app, .paiements, .nous .deux, .questions { grid-template-columns: 1fr; }
+    .app .gauche { padding: 68px 22px 44px; } .choix { margin-top: 30px; } .choix strong { font-size: 21px; }
+    .app .droite { padding-top: 44px; } .ecran { width: 270px; border-radius: 40px 40px 0 0; border-width: 7px; } .ecran img { border-radius: 33px 33px 0 0; }
+    .paiements .photo { min-height: 300px; } .paiements .texte { padding: 60px 22px 68px; }
+    .roles { padding-top: 68px; padding-bottom: 68px; } .roles dl { margin-top: 30px; } .roles dl > div { grid-template-columns: 1fr; gap: 4px; padding: 18px 0; } .roles dd { font-size: 17px; }
+    .nous { height: 720px; min-height: 0; padding-top: 60px; } .fond.lac { object-position: 22% 100%; } .nous p { font-size: 18px; }
+    .questions { padding-top: 68px; padding-bottom: 68px; }
+    footer { padding-top: 56px; } footer .fin { flex-direction: column; align-items: start; gap: 34px; padding-bottom: 46px; } footer .logo { gap: 18px; } footer .logo img:first-child { width: 78px; } footer .logo img:last-child { width: 210px; } footer nav span { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="marque" href="./"><img src="embleme-el.png" alt="" width="824" height="856"><img src="mot-sombre.svg" alt="EspaceLigue"></a>
+  <a class="lien" href="#application">Application</a>
+  <a class="lien" href="#questions">Questions</a>
+  <a class="lien" href="../gerant/?langue=fr">Espace gérant</a>
+  <a href="../en/" lang="en" hreflang="en" aria-label="English">EN</a>
+  <a class="bouton" href="../inscription/?langue=fr">S'inscrire</a>
+</header>
+
+<main>
+  <div class="haut">
+    <img class="fond nuit" src="https://images.unsplash.com/photo-1730391117623-4d1115361396?w=2200&q=80" alt="Un joueur tire au but sur une patinoire extérieure, la nuit">
+    <img class="fond arena" src="https://images.unsplash.com/photo-1644553054315-9fb69509f932?w=2200&q=80" alt="Un aréna de quartier, vide">
+    <img class="embleme" src="embleme-el.png" alt="Logo d'EspaceLigue" width="824" height="856">
+    <div>
+      <h1>La gestion de votre ligue de hockey</h1>
+      <p>Horaire, alignements, absences, remplaçants et paiements, dans une application pour iPhone et Android.</p>
+      <div class="agir"><a class="bouton" href="../inscription/?langue=fr">S'inscrire</a><a href="https://apps.apple.com/ca/app/id6812944212">App Store</a><a href="https://play.google.com/store/apps/details?id=com.lineup.mandam">Google Play</a></div>
+    </div>
+  </div>
+
+  <div class="matchs" aria-label="Exemple d'horaire" tabindex="0">
+    <div><span class="quand">24 novembre, final</span><p style="--c:#b9c4d3"><i></i>Blancs<b>1</b></p><p class=v style="--c:#1f6fff"><i></i>Bleus<b>5</b></p></div>
+    <div><span class="quand">1<sup>er</sup> décembre, final</span><p class=v style="--c:#d5293d"><i></i>Rouges<b>3</b></p><p class=v style="--c:#b9c4d3"><i></i>Blancs<b>3</b></p></div>
+    <div><span class="quand">8 décembre, final</span><p class=v style="--c:#1f6fff"><i></i>Bleus<b>3</b></p><p style="--c:#d5293d"><i></i>Rouges<b>2</b></p></div>
+    <div><span class="quand">Mardi 15 décembre, 21 h 30</span><p class=v style="--c:#1f6fff"><i></i>Bleus</p><p class=v style="--c:#d5293d"><i></i>Rouges</p></div>
+  </div>
+
+  <section class="app" id="application">
+    <div class="gauche">
+      <h2>L'application</h2>
+      <div class="choix" role="tablist" aria-label="Fonctions de l'application" aria-orientation="vertical">
+        <button role="tab" aria-selected="true" aria-controls="ecran" data-img="accueil" data-alt="Accueil de l'application"><strong>Accueil</strong><span>Ce qu'il reste à régler avant les prochains matchs, et l'actualité de vos ligues.</span></button>
+        <button role="tab" aria-selected="false" aria-controls="ecran" data-img="matchs" data-alt="Liste des matchs de la saison"><strong>Matchs</strong><span>Toute la saison, résultats compris, avec l'heure et l'aréna.</span></button>
+        <button role="tab" aria-selected="false" aria-controls="ecran" data-img="alignement" data-alt="Joueurs d'un match, par position"><strong>Alignements et remplaçants</strong><span>Qui joue, à quelle position, et les places à combler. Le gérant lance une demande et choisit parmi les remplaçants libres.</span></button>
+        <button role="tab" aria-selected="false" aria-controls="ecran" data-img="feuille" data-alt="Feuille de match en direct"><strong>Feuille de match en direct</strong><span>L'arbitre ou le marqueur entre les buts pendant la partie. Le pointage et les statistiques suivent.</span></button>
+      </div>
+    </div>
+    <div class="droite"><div class="ecran" id="ecran" role="tabpanel"><img id="capture" src="ecrans/accueil.jpg" alt="Accueil de l'application" width="900" height="1957"></div></div>
+  </section>
+
+  <section class="paiements">
+    <div class="photo" role="img" aria-label="Un joueur lace ses patins dans la chambre"></div>
+    <div class="texte">
+      <h2>Les paiements de la saison</h2>
+      <p>L'application tient le compte des frais de saison et des remplacements. Chaque joueur voit ce qu'il doit, et le gérant voit qui a payé.</p>
+      <p>L'argent se remet à la ligue, comptant ou par Interac, et le gérant le note. Une ligue peut aussi activer le paiement par carte.</p>
+    </div>
+  </section>
+
+  <section class="roles">
+    <h2>Pour toute la ligue</h2>
+    <dl>
+      <div><dt>Gérants</dt><dd>Ils préparent l'horaire et les alignements, trouvent les remplaçants et suivent les paiements.</dd></div>
+      <div><dt>Joueurs</dt><dd>Ils consultent leurs matchs et leur lineup, annoncent leurs absences et voient ce qu'ils doivent à la ligue.</dd></div>
+      <div><dt>Remplaçants</dt><dd>Ils reçoivent les demandes sur leur téléphone et répondent s'ils sont libres.</dd></div>
+      <div><dt>Arbitres et marqueurs</dt><dd>Ils remplissent la feuille de match en direct, sur place.</dd></div>
+    </dl>
+  </section>
+
+  <section class="nous">
+    <img class="fond lac" src="https://images.unsplash.com/photo-1607863400985-8d3bc50e3fd6?w=2200&q=80" alt="Un joueur et un but sur un lac gelé, au coucher du soleil">
+    <div class="deux">
+      <h2>Faite au Québec par deux joueurs de ligue</h2>
+      <div>
+        <p>On joue dans des ligues de garage, et on a vu ce que ça demande aux gérants : l'horaire dans un fichier Excel, les absences par texto, l'argent à collecter un joueur à la fois.</p>
+        <p>Écrivez-nous à <a href="mailto:info@espaceligue.ca">info@espaceligue.ca</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions" id="questions">
+    <h2>Questions fréquentes</h2>
+    <div>
+      <div><h3>Comment inscrire ma ligue ?</h3><p>Créez un compte, puis entrez la saison, les matchs et les tarifs. Vous envoyez ensuite un lien d'invitation aux joueurs.</p></div>
+      <div><h3>Un joueur peut-il faire partie de plusieurs ligues ?</h3><p>Oui. Il garde le même compte et voit tous ses matchs au même endroit.</p></div>
+      <div><h3>Comment les remplaçants sont-ils prévenus ?</h3><p>Par une notification sur leur téléphone. Ils répondent dans l'application et le gérant fait son choix.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fin">
+    <div class="logo"><img src="embleme-el.png" alt="" width="824" height="856"><img src="mot-sombre.svg" alt="EspaceLigue"></div>
+    <div class="agir"><a class="bouton" href="../inscription/?langue=fr">S'inscrire</a><a href="https://apps.apple.com/ca/app/id6812944212">App Store</a><a href="https://play.google.com/store/apps/details?id=com.lineup.mandam">Google Play</a></div>
+  </div>
+  <nav><span>© 2026 EspaceLigue</span><a href="../a-propos/">À propos</a><a href="../confidentialite/">Confidentialité</a><a href="../conditions/">Conditions</a><a href="../gerant/?langue=fr">Espace gérant</a></nav>
+</footer>
+
+<script>
+  const onglets = [...document.querySelectorAll('.choix button')], capture = document.getElementById('capture');
+  onglets.forEach((o, i) => {
+    new Image().src = `ecrans/${o.dataset.img}.jpg`;
+    o.onclick = () => {
+      onglets.forEach(x => x.setAttribute('aria-selected', x === o));
+      capture.src = `ecrans/${o.dataset.img}.jpg`; capture.alt = o.dataset.alt;
+    };
+    o.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = onglets[(i + d + onglets.length) % onglets.length]; n.focus(); n.click(); } };
+  });
+</script>
+<!-- Sélecteur de la maquette seulement, absent du vrai site -->
+<style>.essai { position: fixed; z-index: 9; right: 14px; bottom: 14px; display: flex; gap: 14px; padding: 9px 13px; background: #fff; color: #111c33; box-shadow: 0 2px 14px rgba(0,0,0,.35); font-size: 14px; } .essai select { font: inherit; }</style>
+<div class="essai"><label>Haut <select data-cle="haut"><option value="nuit">Patinoire la nuit</option><option value="arena">Aréna</option></select></label></div>
+<script>document.querySelectorAll('.essai select').forEach(l => l.onchange = () => { document.documentElement.dataset[l.dataset.cle] = l.value; scrollTo(0, 0); });</script>
+</body>
+</html>
