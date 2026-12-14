@@ -4,17 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inscription · EspaceLigue</title>
-  <meta name="description" content="EspaceLigue, la gestion de ligues de hockey, est disponible sur l'App Store, et bientôt sur Android.">
+  <meta name="description" content="EspaceLigue, la gestion de ligues de hockey, est disponible sur iPhone et Android.">
   <link rel="canonical" href="https://espaceligue.ca/inscription/">
   <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
   <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png">
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://wkjyeyswlvdkaalhslvw.supabase.co https://supabase.lautmandam.mywire.org; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <script src="../commun/langue.js?v=1" defer></script>
-  <script src="en.js?v=2" defer></script>
-  <script src="attente.js?v=2" defer></script>
+  <script src="en.js?v=3" defer></script>
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-  <!-- iPhone : l'App Store. Android : la liste d'attente, jusqu'à l'ouverture. -->
   <style>
     :root { --fond: #0a1428; --fond-2: #0f1e3d; --texte: #f2f5fa; --doux: #9fb0cc; --bleu: #1f6fff; }
     * { box-sizing: border-box; }
@@ -30,34 +28,20 @@
     h1 img { display: block; height: clamp(30px, 7vw, 44px); width: auto; margin: 0 auto; }
     p { margin: 0 auto 12px; max-width: 32rem; color: var(--doux); font-size: 1.1rem; line-height: 1.5; }
     a { color: var(--texte); }
-    a.magasin { display: inline-block; margin: 8px 0 20px; padding: 13px 28px; border-radius: 999px; background: var(--bleu); color: #fff; font-weight: 700; text-decoration: none; }
-    form { width: min(360px, 100%); display: grid; gap: 10px; margin: 20px auto 24px; text-align: left; }
-    form h2 { margin: 0 0 4px; font-size: 1.15rem; text-align: center; }
-    label { display: grid; gap: 4px; color: var(--doux); font-size: .9rem; }
-    input { font: inherit; color: var(--texte); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .15); border-radius: 10px; padding: 11px 12px; }
-    button { font: inherit; font-weight: 700; color: #fff; background: var(--bleu); border: 0; border-radius: 999px; padding: 12px; cursor: pointer; box-shadow: 0 10px 30px rgba(31, 111, 255, .4); }
-    button:disabled { opacity: .5; cursor: default; }
-    #reponse { min-height: 1.4em; margin: 0; text-align: center; font-size: 1rem; }
-    #reponse.erreur { color: #ff7a7f; }
+    a.magasin { display: inline-block; width: min(300px, 100%); margin: 6px 0; padding: 13px 28px; border-radius: 999px; background: var(--bleu); color: #fff; font-weight: 700; text-decoration: none; }
     footer { margin-top: 40px; color: var(--doux); font-size: .85rem; }
     footer a { color: var(--doux); }
-    button.langue { position: fixed; top: 12px; left: 12px; padding: 6px 10px; box-shadow: none; background: transparent; color: var(--doux); border: 1px solid rgba(255, 255, 255, .15); border-radius: 8px; }
+    button.langue { font: inherit; cursor: pointer; position: fixed; top: 12px; left: 12px; padding: 6px 10px; box-shadow: none; background: transparent; color: var(--doux); border: 1px solid rgba(255, 255, 255, .15); border-radius: 8px; }
   </style>
 </head>
 <body>
   <button class="langue" type="button"></button>
   <a href="../"><img class="logo" src="../logo.png" alt="Logo EspaceLigue Hockey" data-tr-attr="alt"></a>
   <h1><img src="../marque/mot-sombre.svg" alt="EspaceLigue"></h1>
-  <p data-tr>EspaceLigue est disponible sur iPhone.</p>
+  <p data-tr>EspaceLigue est disponible sur iPhone et Android.</p>
   <a class="magasin" href="https://apps.apple.com/ca/app/id6812944212" data-tr>Télécharger sur l'App Store</a>
-  <form id="attente">
-    <h2 data-tr>Sur Android : préviens-moi à l'ouverture</h2>
-    <label data-tr>Courriel <input id="courriel" type="email" autocomplete="email" required maxlength="254"></label>
-    <label data-tr>Nom de ta ligue (facultatif) <input id="ligue" autocomplete="organization" maxlength="120"></label>
-    <button type="submit" data-tr>M'avertir</button>
-    <p id="reponse" role="status"></p>
-  </form>
-  <p data-tr>Pour toute question : <a href="mailto:info@espaceligue.ca">info@espaceligue.ca</a></p>
+  <a class="magasin" href="https://play.google.com/store/apps/details?id=com.lineup.mandam" data-tr>Télécharger sur Google Play</a>
+  <p style="margin-top: 24px" data-tr>Pour toute question : <a href="mailto:info@espaceligue.ca">info@espaceligue.ca</a></p>
   <footer><a href="../" data-tr>Retour à l'accueil</a></footer>
 </body>
 </html>
