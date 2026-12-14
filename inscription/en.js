@@ -2,8 +2,9 @@
 Object.assign(EN, {
   'Inscription · EspaceLigue': 'Sign up · EspaceLigue',
   'Logo EspaceLigue Hockey': 'EspaceLigue Hockey logo',
-  'EspaceLigue sera bientôt disponible.': 'EspaceLigue is coming soon.',
-  'Préviens-moi à l\'ouverture': 'Let me know when it opens',
+  'EspaceLigue est disponible sur iPhone.': 'EspaceLigue is available on iPhone.',
+  'Télécharger sur l\'App Store': 'Download on the App Store',
+  'Sur Android : préviens-moi à l\'ouverture': 'On Android: let me know when it opens',
   'Courriel': 'Email',
   'Nom de ta ligue (facultatif)': 'Your league’s name (optional)',
   'M\'avertir': 'Notify me',

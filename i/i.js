@@ -12,8 +12,8 @@ const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const SUPABASE = LOCAL ? 'https://supabase.lautmandam.mywire.org' : 'https://wkjyeyswlvdkaalhslvw.supabase.co';
 // La clé publiable : faite pour vivre dans une page, RLS fait le reste.
 const CLE = LOCAL ? 'sb_publishable_sHSVbbwMhsDTqjYb93S1md_P0EIsxy4' : 'sb_publishable_aDtOKUHIXbnSLWX6qPBpuQ_bixLx_ft';
-// ⚠️ À remplir quand l'app sera publiée. Vides : le bouton dit « Bientôt ».
-const APP_STORE = '';
+// ⚠️ Google Play : à remplir quand l'app y sera publiée. Vide : le bouton dit « Bientôt ».
+const APP_STORE = 'https://apps.apple.com/ca/app/id6812944212';
 const PLAY_STORE = '';
 
 const $ = (id) => document.getElementById(id);
