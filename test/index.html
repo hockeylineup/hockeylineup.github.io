@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr-CA" data-haut="nuit">
+<html lang="fr-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <title>EspaceLigue (essai)</title>
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=2">
 <!-- Photos Unsplash (licence gratuite), hébergées dans photos/. Logo du fabricant effacé sur les patins.
-     Haut : Ye_QteEDO5U (patinoire la nuit), -ofOCf-jen4 (aréna) · Paiements : o0zXUnmxsA0 (patins)
+     Haut : Ye_QteEDO5U (patinoire la nuit) · Paiements : o0zXUnmxsA0 (patins)
      Fin : byhpFPXLdy4 (lac) -->
 <style>
   @font-face { font-family: Barlow; font-weight: 400; src: url(polices/Barlow-Regular.ttf); }
@@ -36,11 +36,9 @@
   header .bouton { padding: 9px 20px; font-size: 16px; }
 
   .haut { position: relative; isolation: isolate; overflow: hidden; height: clamp(620px, calc(100vh - 170px), 820px); padding: 64px var(--cote); color: #fff; background: #070d18; display: flex; align-items: flex-start; gap: 56px; }
-  .fond { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .fond { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .haut::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(100deg, rgba(8,22,56,.72), rgba(10,30,78,.28) 60%, rgba(10,30,78,.18)); }
-  [data-haut=nuit] .fond.nuit, [data-haut=arena] .fond.arena { display: block; }
-  .fond.nuit { object-position: 50% 0; transform: scaleX(-1); } .fond.arena { object-position: 50% 60%; }
-  [data-haut=arena] .haut { align-items: flex-end; } [data-haut=arena] .haut::after { background: linear-gradient(to top, rgba(7,18,44,.94) 4%, rgba(8,22,54,.58) 48%, rgba(8,22,54,.34)); }
+  .fond.nuit { object-position: 50% 0; transform: scaleX(-1); }
   .haut > div { max-width: 700px; }
   .haut p { margin: 18px 0 30px; font-size: 21px; line-height: 1.5; max-width: 30em; color: #e3eaf5; }
   .haut .embleme { width: clamp(150px, 16vw, 224px); height: auto; flex: none; }
@@ -80,7 +78,6 @@
   .roles dt { font-size: 23px; font-weight: 500; line-height: 1.35; } .roles dd { color: #3d495d; font-size: 19px; }
 
   .nous { position: relative; isolation: isolate; overflow: hidden; height: min(860px, 66vw); min-height: 700px; padding: 96px var(--cote); background: #dfe6ee; }
-  .fond.lac { display: block; }
   .fond.lac { object-position: 50% 100%; }
   .nous .deux, .questions { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; }
   .nous p { font-size: 21px; line-height: 1.55; max-width: 33em; } .nous p + p { margin-top: 18px; }
@@ -99,8 +96,8 @@
     :root { --cote: 22px; }
     body { font-size: 17px; }
     header { height: 62px; gap: 18px; } header .lien { display: none; } header .marque { gap: 10px; } header .marque img:first-child { height: 36px; } header .marque img:last-child { height: 17px; } header .bouton { padding: 8px 14px; font-size: 15px; }
-    .haut { flex-direction: column; gap: 22px; height: 780px; padding-top: 34px; padding-bottom: 34px; } [data-haut=arena] .haut { align-items: flex-start; justify-content: flex-end; }
-    .fond.nuit { object-position: 27% 0; transform: translateY(24%) scaleX(-1); -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); } .fond.arena { object-position: 42% 50%; } .haut::after { background: linear-gradient(rgba(8,22,56,.75), rgba(10,30,78,.2)); }
+    .haut { flex-direction: column; gap: 22px; height: 780px; padding-top: 34px; padding-bottom: 34px; }
+    .fond.nuit { object-position: 27% 0; transform: translateY(24%) scaleX(-1); -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); } .haut::after { background: linear-gradient(rgba(8,22,56,.75), rgba(10,30,78,.2)); }
     .haut .embleme { width: 108px; } .haut p { font-size: 18px; margin: 12px 0 22px; }
     .agir { gap: 18px 26px; } .agir .bouton { width: 100%; text-align: center; } .haut > div, footer .agir { width: 100%; }
     .matchs { display: flex; overflow-x: auto; padding: 0; scroll-snap-type: x mandatory; } .matchs > div { flex: 0 0 210px; scroll-snap-align: start; padding: 18px 22px; } .matchs > div:first-child { border-left: 0; }
@@ -122,14 +119,13 @@
   <a class="lien" href="#application">Application</a>
   <a class="lien" href="#questions">Questions</a>
   <a class="lien" href="../gerant/?langue=fr">Espace gérant</a>
-  <a href="../en/" lang="en" hreflang="en" aria-label="English">EN</a>
+  <a href="en/" lang="en" hreflang="en" aria-label="English">EN</a>
   <a class="bouton" href="../inscription/?langue=fr">S'inscrire</a>
 </header>
 
 <main>
   <div class="haut">
     <img class="fond nuit" src="photos/patinoire.jpg" alt="Un joueur tire au but sur une patinoire extérieure, la nuit">
-    <img loading="lazy" class="fond arena" src="photos/arena.jpg" alt="Un aréna de quartier, vide">
     <img class="embleme" src="embleme-el.png" alt="Logo d'EspaceLigue" width="824" height="856">
     <div>
       <h1>La gestion de votre ligue de hockey</h1>
@@ -217,9 +213,5 @@
     o.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const n = onglets[(i + d + onglets.length) % onglets.length]; n.focus(); n.click(); } };
   });
 </script>
-<!-- Sélecteur de la maquette seulement, absent du vrai site -->
-<style>.essai { position: fixed; z-index: 9; right: 14px; bottom: 14px; display: flex; gap: 14px; padding: 9px 13px; background: #fff; color: #111c33; box-shadow: 0 2px 14px rgba(0,0,0,.35); font-size: 14px; } .essai select { font: inherit; }</style>
-<div class="essai"><label>Haut <select data-cle="haut"><option value="nuit">Patinoire la nuit</option><option value="arena">Aréna</option></select></label></div>
-<script>document.querySelectorAll('.essai select').forEach(l => l.onchange = () => { document.documentElement.dataset[l.dataset.cle] = l.value; scrollTo(0, 0); });</script>
 </body>
 </html>
