@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>EspaceLigue (essai)</title>
 <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=2">
-<!-- Photos Unsplash (licence gratuite), affichées à distance : à héberger avec le site si la maquette est retenue.
+<!-- Photos Unsplash (licence gratuite), hébergées dans photos/. Logo du fabricant effacé sur les patins.
      Haut : Ye_QteEDO5U (patinoire la nuit), -ofOCf-jen4 (aréna) · Paiements : o0zXUnmxsA0 (patins)
      Fin : byhpFPXLdy4 (lac) -->
 <style>
@@ -70,7 +70,7 @@
   .ecran img { width: 100%; height: auto; border-radius: 43px 43px 0 0; }
 
   .paiements { display: grid; grid-template-columns: 1fr 1fr; background: var(--marine); color: #fff; }
-  .paiements .photo { min-height: 620px; background: linear-gradient(rgba(14,40,100,.34), rgba(14,40,100,.34)), url(https://images.unsplash.com/photo-1578742209329-d874efa53cb5?w=1500&q=80) 50% 62% / cover; }
+  .paiements .photo { min-height: 620px; background: linear-gradient(rgba(14,40,100,.34), rgba(14,40,100,.34)), url(photos/patins.jpg) 50% 62% / cover; }
   .paiements .texte { padding: 110px var(--cote) 110px 80px; align-self: center; }
   .paiements p { margin-top: 22px; color: #d3dcea; max-width: 29em; }
 
@@ -128,8 +128,8 @@
 
 <main>
   <div class="haut">
-    <img class="fond nuit" src="https://images.unsplash.com/photo-1730391117623-4d1115361396?w=2200&q=80" alt="Un joueur tire au but sur une patinoire extérieure, la nuit">
-    <img class="fond arena" src="https://images.unsplash.com/photo-1644553054315-9fb69509f932?w=2200&q=80" alt="Un aréna de quartier, vide">
+    <img class="fond nuit" src="photos/patinoire.jpg" alt="Un joueur tire au but sur une patinoire extérieure, la nuit">
+    <img loading="lazy" class="fond arena" src="photos/arena.jpg" alt="Un aréna de quartier, vide">
     <img class="embleme" src="embleme-el.png" alt="Logo d'EspaceLigue" width="824" height="856">
     <div>
       <h1>La gestion de votre ligue de hockey</h1>
@@ -178,7 +178,7 @@
   </section>
 
   <section class="nous">
-    <img class="fond lac" src="https://images.unsplash.com/photo-1607863400985-8d3bc50e3fd6?w=2200&q=80" alt="Un joueur et un but sur un lac gelé, au coucher du soleil">
+    <img loading="lazy" class="fond lac" src="photos/lac.jpg" alt="Un joueur et un but sur un lac gelé, au coucher du soleil">
     <div class="deux">
       <h2>Faite au Québec par deux joueurs de ligue</h2>
       <div>
