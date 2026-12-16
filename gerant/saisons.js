@@ -17,7 +17,7 @@ function vueSaisons() {
 async function chargerSaisons(boite) {
   boite.replaceChildren(el('p', { classe: 'doux' }, tr('Chargement…')));
   try {
-    sai.liste = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,mode,categorie', ligue_id: 'eq.' + etat.ligue,
+    sai.liste = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,frais_gardien_cents,mode,categorie', ligue_id: 'eq.' + etat.ligue,
                                         order: 'debut.desc.nullslast,nom' });
     if (!sai.liste.some((s) => s.id === sai.choisie)) sai.choisie = sai.liste[0] ? sai.liste[0].id : null;
     if (sai.choisie) await chargerDetail();
@@ -67,26 +67,35 @@ function champsSaison(s) {
   const frais = el('input', { type: 'number', min: 0, step: '0.01', inputmode: 'decimal',
                               valeur: ((s ? s.frais_joueur_cents : 0) / 100).toFixed(2) });
   frais.disabled = !titulaire();
+  // Le prix des gardiens, si le sport en a ; vide : celui des joueurs.
+  const gardien = el('input', { type: 'number', min: 0, step: '0.01', inputmode: 'decimal', placeholder: tr('Comme les joueurs'),
+                                valeur: s && s.frais_gardien_cents != null ? (s.frais_gardien_cents / 100).toFixed(2) : '' });
+  gardien.disabled = !titulaire();
+  const champGardien = (etat.positions || []).some((p) => p.code === 'G')
+    ? el('label', null, tr('Frais par gardien ($)'), gardien) : null;
   // Vide : comme la ligue.
   const categorie = el('select', null, el('option', { value: '' }, tr('Comme la ligue')),
     CATEGORIES.map(([v, t]) => el('option', { value: v }, t)));
   categorie.value = (s && s.categorie) || '';
-  return { nom, debut, fin, frais, categorie, ligne: () => ({ nom: nom.value.trim(), debut: debut.value || null, fin: fin.value || null,
+  return { nom, debut, fin, frais, champGardien, categorie, ligne: () => ({ nom: nom.value.trim(), debut: debut.value || null, fin: fin.value || null,
     categorie: categorie.value || null,
-    ...(titulaire() ? { frais_joueur_cents: Math.max(0, Math.round(Number(frais.value) * 100) || 0) } : {}) }) };
+    ...(titulaire() ? { frais_joueur_cents: Math.max(0, Math.round(Number(frais.value) * 100) || 0),
+      ...(champGardien ? { frais_gardien_cents: gardien.value.trim() === '' ? null
+        : Math.max(0, Math.round(Number(gardien.value) * 100) || 0) } : {}) } : {}) }) };
 }
 
 function carteInfos(s, boite) {
   const c = champsSaison(s);
   return carte(tr('Saison'),
     el('p', { classe: 'doux' }, (s.mode === 'pickup' ? tr('Pickup') : tr('Équipes fixes')) + ' · '
-      + tr('Frais par joueur régulier') + ' : ' + argentSaison(s.frais_joueur_cents)),
+      + tr('Frais par joueur régulier') + ' : ' + argentSaison(s.frais_joueur_cents)
+      + (s.frais_gardien_cents != null ? ' · ' + tr('Frais par gardien') + ' : ' + argentSaison(s.frais_gardien_cents) : '')),
     el('form', { classe: 'champs', onsubmit: (ev) => {
       ev.preventDefault();
       agirSaison(boite, () => rest('PATCH', 'saisons?id=eq.' + s.id, c.ligne(), { Prefer: 'return=minimal' }), tr('Enregistré.'));
     } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Début'), c.debut), el('label', null, tr('Fin'), c.fin),
        el('label', null, tr('Catégorie'), c.categorie),
-       el('label', null, tr('Frais par joueur régulier ($)'), c.frais),
+       el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien,
        el('button', { type: 'submit' }, tr('Enregistrer'))),
     el('p', null, el('button', { type: 'button', classe: 'danger', onclick: () => {
       if (confirm(tr('Supprimer la saison « %@ » et tout ce qu’elle contient ?', s.nom)))
@@ -210,6 +219,6 @@ function carteNouvelleSaison(boite) {
     }, tr('Saison créée.'));
   } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Mode'), mode), el('label', null, tr('Catégorie'), c.categorie),
      el('label', null, tr('Début'), c.debut),
-     el('label', null, tr('Fin'), c.fin), el('label', null, tr('Frais par joueur régulier ($)'), c.frais), horaire,
+     el('label', null, tr('Fin'), c.fin), el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien, horaire,
      el('button', { type: 'submit' }, tr('Créer la saison'))));
 }
