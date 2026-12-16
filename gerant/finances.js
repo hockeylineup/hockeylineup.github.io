@@ -55,7 +55,7 @@ function rendreFinances(f, boite) {
 
   const joueurs = f.dus.filter((d) => d.motif !== 'remplacement');
   const remplacements = f.dus.filter((d) => d.motif === 'remplacement');
-  return [totaux, f.plan && f.plan.frais_cents ? cartePlan(f, boite) : null, tableJoueurs(f, joueurs, boite), tableDus(tr('Remplacements'), remplacements),
+  return [totaux, f.plan && (f.plan.frais_cents || f.plan.frais_gardien_cents) ? cartePlan(f, boite) : null, tableJoueurs(f, joueurs, boite), tableDus(tr('Remplacements'), remplacements),
     carte(tr('Dépenses et revenus'), formulaireEcriture(null, boite),
       f.ecritures.length ? el('table', { classe: 'tableau-gerant' }, el('tbody', null, f.ecritures.map((e) => el('tr', null,
         el('td', null, e.jour), el('td', null, (CATEGORIES_DEPENSES.find(([c]) => c === e.categorie) || [, ''])[1]),
