@@ -294,9 +294,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (['achat', 'transactions', 'transfert'].includes(p.get('onglet'))) etat.onglet = p.get('onglet');
   if (achat || ligueVoulue) history.replaceState(null, '', location.pathname);
   $('formulaire-connexion').addEventListener('submit', connecter);
-  $('apple').addEventListener('click', () => continuerAvecApple().catch((e) => {
-    $('erreur-connexion').textContent = e.message;
-  }));
+  for (const [id, continuer] of [['apple', continuerAvecApple], ['google', continuerAvecGoogle]]) {
+    $(id).addEventListener('click', () => continuer().catch((e) => { $('erreur-connexion').textContent = e.message; }));
+  }
   $('deconnexion').addEventListener('click', () => deconnecter(''));
   $('ligue').addEventListener('change', (e) => {
     etat.ligue = e.target.value;
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     charger();
   });
   try {
-    if (await retourApple() || await reprendreSession()) {
+    if (await retourFournisseur() || await reprendreSession()) {
       await ouvrir(ligueVoulue);
       if (achat === 'reussi' && etat.j) {
         // Le solde d'avant le crédit : si le webhook a déjà crédité, la boucle s'arrête au premier tour.

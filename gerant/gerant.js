@@ -402,9 +402,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const voulu = new URLSearchParams(location.search).get('sujet');
   if (NAVIGATION.some(([p, c]) => p === 'gerant' && c === voulu)) { etat.sujet = voulu; etat.liste = false; }
   $('formulaire-connexion').addEventListener('submit', connecter);
-  $('apple').addEventListener('click', () => continuerAvecApple().catch((e) => {
-    $('erreur-connexion').textContent = e.message;
-  }));
+  for (const [id, continuer] of [['apple', continuerAvecApple], ['google', continuerAvecGoogle]]) {
+    $(id).addEventListener('click', () => continuer().catch((e) => { $('erreur-connexion').textContent = e.message; }));
+  }
   $('deconnexion').addEventListener('click', () => deconnecter(''));
   $('ligue').addEventListener('change', (e) => {
     etat.ligue = e.target.value;
@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     chargerLigue();
   });
   try {
-    if (await retourApple() || await reprendreSession()) { await ouvrir(); return; }
+    if (await retourFournisseur() || await reprendreSession()) { await ouvrir(); return; }
   } catch (e) {
     $('erreur-connexion').textContent = e.message;
   }
