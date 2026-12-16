@@ -4,7 +4,7 @@
 // `supprimer_ecriture_ligue`) et refuse les autres comptes.
 'use strict';
 
-const CATEGORIES = [['glace', tr('Glace')], ['arbitres', tr('Arbitres')], ['equipement', tr('Équipement')], ['autre', tr('Autre')]];
+const CATEGORIES_DEPENSES = [['glace', tr('Glace')], ['arbitres', tr('Arbitres')], ['equipement', tr('Équipement')], ['autre', tr('Autre')]];
 const fin = { saison: null };
 const argent = (c) => (c / 100).toLocaleString(LOCALE, { style: 'currency', currency: 'CAD' });
 const motif = (d) => d.motif === 'frais_saison' ? tr('Frais de saison')
@@ -58,7 +58,7 @@ function rendreFinances(f, boite) {
   return [totaux, f.plan && f.plan.frais_cents ? cartePlan(f, boite) : null, tableJoueurs(f, joueurs, boite), tableDus(tr('Remplacements'), remplacements),
     carte(tr('Dépenses et revenus'), formulaireEcriture(null, boite),
       f.ecritures.length ? el('table', { classe: 'tableau-gerant' }, el('tbody', null, f.ecritures.map((e) => el('tr', null,
-        el('td', null, e.jour), el('td', null, (CATEGORIES.find(([c]) => c === e.categorie) || [, ''])[1]),
+        el('td', null, e.jour), el('td', null, (CATEGORIES_DEPENSES.find(([c]) => c === e.categorie) || [, ''])[1]),
         el('td', null, e.note || ''),
         el('td', { classe: 'montant' }, (e.sens === 'revenu' ? '+' : '−') + argent(e.montant_cents)),
         el('td', null, el('button', { type: 'button', onclick: () => supprimerEcriture(e, boite) }, tr('Supprimer')))))))
@@ -68,7 +68,7 @@ function rendreFinances(f, boite) {
 
 function formulaireEcriture(e, boite) {
   const sens = el('select', null, el('option', { value: 'depense' }, tr('Dépense')), el('option', { value: 'revenu' }, tr('Revenu')));
-  const cat = el('select', null, CATEGORIES.map(([v, x]) => el('option', { value: v }, x)));
+  const cat = el('select', null, CATEGORIES_DEPENSES.map(([v, x]) => el('option', { value: v }, x)));
   const jour = el('input', { type: 'date', valeur: new Date().toLocaleDateString('en-CA'), 'aria-label': tr('Date') });
   const montant = el('input', { type: 'number', min: 0, step: '0.01', inputmode: 'decimal', placeholder: tr('Montant ($)') });
   const note = el('input', { type: 'text', maxlength: 300, placeholder: tr('Note') });

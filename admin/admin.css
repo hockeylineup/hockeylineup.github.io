@@ -154,6 +154,10 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 0; font-size: .8rem
 /* Le bouton d'Apple : noir, logo et texte blancs (règles d'Apple). */
 button.apple { background: #000; color: #fff; border: 1px solid #555; display: flex; align-items: center; justify-content: center; gap: 8px; }
 button.apple svg { width: 15px; height: 18px; margin-top: -3px; }
+/* Celui de Google : presque noir en foncé, blanc en clair (règles de Google). */
+button.google { background: #131314; color: #e3e3e3; border: 1px solid #8e918f; display: flex; align-items: center; justify-content: center; gap: 8px; }
+[data-theme="light"] button.google { background: #fff; color: #1f1f1f; border-color: #747775; }
+button.google svg { width: 18px; height: 18px; }
 .connexion .ou { text-align: center; color: var(--doux); margin: 0; }
 
 /* Finances : graphiques SVG faits ici. */

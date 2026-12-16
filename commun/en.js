@@ -19,6 +19,10 @@ Object.assign(EN, {
   'Passer au thème clair': 'Switch to light theme',
   // Connexion, commune aux pages
   'Continuer avec Apple': 'Continue with Apple',
+  'Continuer avec Google': 'Continue with Google',
+  'Google a refusé la connexion.': 'Google refused the sign-in.',
+  'Connexion Google expirée. Réessaie.': 'Google sign-in expired. Try again.',
+  'Connexion annulée ou refusée.': 'Sign-in cancelled or refused.',
   'ou': 'or',
   'Courriel': 'Email',
   'Mot de passe': 'Password',

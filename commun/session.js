@@ -1,5 +1,5 @@
 // EspaceLigue · ce que l'Espace gérant et l'inscription partagent : parler à
-// Supabase, la session, Apple, le thème.
+// Supabase, la session, Apple et Google, le thème.
 //
 // La sécurité ne repose pas sur ces pages : la base (RLS, fonctions) vérifie
 // chaque geste. Ici :
@@ -127,35 +127,44 @@ async function rest(methode, chemin, corps, entetes) {
 const rpc = (nom, params) => rest('POST', 'rpc/' + nom, params || {});
 const lire = (table, requete) => rest('GET', table + '?' + new URLSearchParams(requete));
 
-// --- Apple (redirection, PKCE) ----------------------------------------------
-// Apple rend la main en rechargeant la page : le vérificateur PKCE attend dans
+// --- Apple et Google (redirection, PKCE) --------------------------------------
+// Ils rendent la main en rechargeant la page : le vérificateur PKCE attend dans
 // sessionStorage, lu une fois puis effacé.
 const B64URL = (octets) => btoa(String.fromCharCode(...new Uint8Array(octets)))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const RETOUR = location.origin + location.pathname;
 
-async function continuerAvecApple() {
+async function continuerAvec(fournisseur, options) {
   const verif = B64URL(crypto.getRandomValues(new Uint8Array(48)));
   const defi = B64URL(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verif)));
   memoriser('espaceligue-pkce', verif);
   if (relire('espaceligue-pkce') !== verif) throw new Error(trad('Le navigateur bloque le stockage de session.'));
+  memoriser('espaceligue-fournisseur', fournisseur);
   location.assign(SUPABASE + '/auth/v1/authorize?' + new URLSearchParams({
-    provider: 'apple', redirect_to: RETOUR, code_challenge: defi, code_challenge_method: 's256',
+    provider: fournisseur, redirect_to: RETOUR, code_challenge: defi, code_challenge_method: 's256', ...options,
   }));
 }
+const continuerAvecApple = () => continuerAvec('apple');
+// Toujours le choix du compte : plusieurs en ont plus d'un dans leur navigateur.
+const continuerAvecGoogle = () => continuerAvec('google', { prompt: 'select_account' });
 
-/** Au chargement : rend vrai si Apple vient de rendre une session. */
-async function retourApple() {
+/** Au chargement : rend vrai si Apple ou Google vient de rendre une session. */
+async function retourFournisseur() {
   const p = new URLSearchParams(location.search);
   if (!p.has('code') && !p.has('error')) return false;
   history.replaceState(null, '', RETOUR);
   const verif = relire('espaceligue-pkce');
+  const google = relire('espaceligue-fournisseur') === 'google';
   memoriser('espaceligue-pkce', null);
-  if (p.has('error')) throw new Error(p.get('error_description') || trad('Apple a refusé la connexion.'));
-  if (!verif) throw new Error(trad('Connexion Apple expirée. Réessaie.'));
+  memoriser('espaceligue-fournisseur', null);
+  if (p.get('error') === 'access_denied') throw new Error(trad('Connexion annulée ou refusée.'));
+  if (p.has('error')) throw new Error(p.get('error_description') || trad(google ? 'Google a refusé la connexion.' : 'Apple a refusé la connexion.'));
+  if (!verif) throw new Error(trad(google ? 'Connexion Google expirée. Réessaie.' : 'Connexion Apple expirée. Réessaie.'));
   poserJetons(await auth('token?grant_type=pkce', { auth_code: p.get('code'), code_verifier: verif }));
   return true;
 }
+// L'Espace Pro l'appelle encore ainsi.
+const retourApple = retourFournisseur;
 
 // --- Thème ------------------------------------------------------------------
 // Une préférence d'affichage gardée dans ce navigateur ; sans choix, le système.
