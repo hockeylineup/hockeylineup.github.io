@@ -8,11 +8,12 @@
 'use strict';
 
 const NATURES = { paquet: tr('Achat de jetons'), forfait: tr('Forfait'), debit_confirmation: tr('Recherche comblée'),
-                  correction: tr('Correction'), ajustement: tr('Ajustement'), transfert: tr('Transfert') };
+                  correction: tr('Correction'), ajustement: tr('Ajustement'), transfert: tr('Transfert'),
+                  bienvenue: tr('Jetons de bienvenue'), match: tr('Match créé'), match_rendu: tr('Match effacé') };
 const GENRES = { remplacant: tr('Remplaçant'), gardien: tr('Gardien'), arbitre: tr('Arbitre') };
 // Le filtre de l'historique : ce qu'il garde.
 const FILTRES = [['tout', tr('Toutes'), () => true], ['achat', tr('Achats'), (m) => m.nature === 'paquet'],
-                 ['utilisation', tr('Utilisations'), (m) => m.nature === 'debit_confirmation'],
+                 ['utilisation', tr('Utilisations'), (m) => ['debit_confirmation', 'match', 'match_rendu'].includes(m.nature)],
                  ['recu', tr('Transferts reçus'), (m) => m.nature === 'transfert' && m.quantite > 0],
                  ['envoye', tr('Transferts envoyés'), (m) => m.nature === 'transfert' && m.quantite < 0]];
 const etat = { ligues: [], ligue: null, j: null, onglet: 'achat', filtre: 'tout', occupe: false, voulue: null };
@@ -124,12 +125,15 @@ function carteSolde() {
       j.reserves ? el('span', { classe: 'doux' }, tr('%@ de côté pour des recherches en cours', jetons(j.reserves))) : null,
       j.mouvements.length ? el('button', { type: 'button', classe: 'lien', onclick: () => aller('transactions') }, tr('Voir l’historique →')) : null),
     prix.length ? el('ul', { classe: 'prix' }, el('li', { classe: 'libelle' }, tr('Coût d’une recherche')), prix.map(([g, n]) =>
-      el('li', {}, el('span', {}, GENRES[g] || g), el('b', {}, jetons(n))))) : null);
+      el('li', {}, el('span', {}, GENRES[g] || g), el('b', {}, jetons(n))))) : null,
+    j.prix_match != null ? el('ul', { classe: 'prix' }, el('li', { classe: 'libelle' }, tr('Coût d’un match créé')),
+      el('li', {}, el('span', {}, tr('Match')), el('b', {}, jetons(j.prix_match)))) : null);
 }
 
 function vueAchat() {
   const j = etat.j;
-  if (!j.actifs) return [el('p', { classe: 'vide' }, tr('Les jetons arrivent bientôt. Les recherches restent gratuites d’ici là.'))];
+  // Ouvert dès qu'une fonction coûte des jetons (`en_vente`) ; `actifs` pour une base plus ancienne.
+  if (!(j.en_vente ?? j.actifs)) return [el('p', { classe: 'vide' }, tr('Les jetons arrivent bientôt. Les recherches restent gratuites d’ici là.'))];
   if (!j.paquets.length) return [el('p', { classe: 'vide' }, tr('Aucun paquet en vente pour le moment.'))];
   // Le meilleur prix par jeton porte l'étiquette.
   const unitaire = (p) => p.prix_cents / p.jetons;
