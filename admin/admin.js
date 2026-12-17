@@ -343,6 +343,7 @@ const ONGLETS = [
   ['ligues', 'Ligues', vueLigues],
   ['utilisateurs', 'Utilisateurs', vueUtilisateurs],
   ['admins', 'Administrateurs', vueAdmins],
+  ['support', 'Support', vueSupport],
   ['finances', 'Finances', vueFinances],
   ['commission', 'Commission', vueCommission],
   ['jetons', 'Jetons', vueJetons],
@@ -596,6 +597,41 @@ async function vueAdmins() {
       agir('admin_ajouter_admin', { p_courriel: courriel.value }, 'Administrateur nommé.'); } },
       courriel, el('button', { type: 'submit' }, 'Donner l’accès'))
       : el('p', { classe: 'doux' }, 'Seul le propriétaire nomme ou retire un administrateur.'));
+}
+
+// L'équipe de support : qui est dans chaque conversation « Support-<ligue> »
+// de Messages (17 décembre 2026). N'importe quel compte, pas seulement un admin.
+async function vueSupport() {
+  const equipe = await rpc('admin_equipe_support');
+  const recherche = el('input', { type: 'search', placeholder: 'Nom ou courriel d’un compte' });
+  const resultats = el('div');
+  const chercher = async () => {
+    const q = recherche.value.trim();
+    if (q.length < 2) { resultats.replaceChildren(); return; }
+    try {
+      const us = await rpc('admin_utilisateurs', { p_recherche: q, p_limite: 20 });
+      const dedans = new Set(equipe.map((m) => m.profil_id));
+      resultats.replaceChildren(us.length ? tableau(['Nom', 'Courriel', ''], us.map((u) => el('tr', {},
+        el('td', {}, nomDe(u)), el('td', {}, u.courriel),
+        el('td', {}, dedans.has(u.id) ? el('span', { classe: 'doux' }, 'Déjà dans l’équipe')
+          : el('button', { onclick: () => agir('admin_support', { p_profil: u.id, p_inclus: true }, 'Ajouté au support.') },
+              'Ajouter'))))) : el('p', { classe: 'doux' }, 'Aucun compte.'));
+    } catch (e) { dire(e.message, true); }
+  };
+  return el('section', {}, el('h2', {}, 'Support'),
+    el('p', { classe: 'doux' }, 'Inclus dans chaque conversation « Support-<ligue> » demandée par un gérant.'),
+    equipe.length ? tableau(['Nom', 'Courriel', 'Depuis', ''], equipe.map((m) => el('tr', {},
+      el('td', {}, nomDe(m), m.admin ? el('span', { classe: 'pastille' }, 'Admin') : null),
+      el('td', {}, m.courriel), el('td', {}, date(m.ajoute_le)),
+      el('td', {}, el('button', { classe: 'discret', onclick: () => {
+        if (confirmer('Retirer ' + m.courriel + ' du support ?', 'RETIRER')) {
+          agir('admin_support', { p_profil: m.profil_id, p_inclus: false }, 'Retiré du support.');
+        }
+      } }, 'Retirer'))))) : el('p', { classe: 'doux' }, 'Personne : les demandes de support n’arrivent à personne.'),
+    el('h3', {}, 'Ajouter quelqu’un'),
+    el('form', { classe: 'outils', onsubmit: (ev) => { ev.preventDefault(); chercher(); } },
+      recherche, el('button', { type: 'submit' }, 'Chercher')),
+    resultats);
 }
 
 async function vueRegions() {
