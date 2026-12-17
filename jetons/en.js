@@ -70,4 +70,9 @@ Object.assign(EN, {
   'Merci ! Les jetons sont dans la banque de la ligue.': 'Thank you! The tokens are in the league’s bank.',
   'Paiement reçu. Les jetons paraîtront dans quelques minutes.': 'Payment received. The tokens will show up in a few minutes.',
   'Achat annulé. Rien n’a été facturé.': 'Purchase cancelled. Nothing was charged.',
+  'Jetons de bienvenue': 'Welcome tokens',
+  'Match créé': 'Game created',
+  'Match effacé': 'Game deleted',
+  'Coût d’un match créé': 'Cost of a new game',
+  'Match': 'Game',
 });

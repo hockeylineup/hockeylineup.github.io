@@ -720,7 +720,23 @@ const GENRES_JETONS = { remplacant: 'Remplaçant', gardien: 'Gardien', arbitre: 
 const NATURES_JETONS = {
   paquet: 'Paquet acheté', forfait: 'Forfait', correction: 'Correction', ajustement: 'Ajustement',
   debit_confirmation: 'Recherche confirmée', transfert: 'Transfert entre ligues',
+  bienvenue: 'Jetons de bienvenue', match: 'Match créé', match_rendu: 'Match effacé',
 };
+
+// Un interrupteur par fonction (17 décembre 2026).
+function interrupteurJetons(cle, actif, titre, detail) {
+  return el('label', { classe: 'case' }, el('input', { type: 'checkbox', checked: actif,
+    onchange: (ev) => agir('admin_changer_parametre', { p_cle: cle, p_valeur: ev.target.checked },
+      ev.target.checked ? titre + ' : payant.' : titre + ' : gratuit.') }),
+    el('strong', {}, titre), el('span', { classe: 'doux' }, ' : ' + detail));
+}
+
+function entierJetons(cle, valeur, titre, message) {
+  const champ = el('input', { inputmode: 'numeric', value: valeur });
+  return el('div', { classe: 'actions' }, el('label', {}, titre, champ),
+    el('button', { onclick: () => agir('admin_changer_parametre',
+      { p_cle: cle, p_valeur: parseInt(champ.value, 10) || 0 }, message) }, 'Enregistrer'));
+}
 
 async function vueJetons() {
   const j = await rpc('admin_jetons');
@@ -730,10 +746,11 @@ async function vueJetons() {
   const paquetPrix = el('input', { inputmode: 'decimal', placeholder: '20,00' });
   return el('section', {}, el('h2', {}, 'Jetons'),
     el('div', { classe: 'fiche' },
-      el('label', { classe: 'case' }, el('input', { type: 'checkbox', checked: j.actifs,
-        onchange: (ev) => agir('admin_changer_parametre', { p_cle: 'jetons_actifs', p_valeur: ev.target.checked },
-          ev.target.checked ? 'Recherches payantes.' : 'Jetons en veille.') }),
-        el('strong', {}, 'Activer les jetons'), el('span', { classe: 'doux' }, ' : les recherches dans la banque générale coûtent des jetons')),
+      interrupteurJetons('jetons_actifs', j.actifs, 'Remplaçants', 'les recherches dans la banque générale coûtent des jetons'),
+      interrupteurJetons('jetons_arbitres_actifs', j.actifs_arbitres, 'Arbitres', 'les recherches d’arbitres coûtent des jetons'),
+      interrupteurJetons('jetons_matchs_actifs', j.actifs_matchs, 'Matchs', 'créer un match coûte des jetons'),
+      entierJetons('jetons_prix_match', j.prix_match, 'Jetons par match créé', 'Prix d’un match enregistré.'),
+      entierJetons('jetons_cadeau_ligue', j.cadeau_ligue, 'Jetons offerts à la création d’une ligue', 'Bienvenue enregistrée.'),
       el('div', { classe: 'actions' }, el('label', {}, 'Valeur d’un jeton ($)', valeur),
         el('button', { onclick: () => agir('admin_changer_parametre',
           { p_cle: 'jeton_valeur_cents', p_valeur: dollarsVersCents(valeur.value) }, 'Valeur enregistrée.') }, 'Enregistrer')),
