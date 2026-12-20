@@ -344,6 +344,7 @@ const ONGLETS = [
   ['utilisateurs', 'Utilisateurs', vueUtilisateurs],
   ['admins', 'Administrateurs', vueAdmins],
   ['support', 'Support', vueSupport],
+  ['demarrage', 'Démarrage', vueDemarrage],
   ['finances', 'Finances', vueFinances],
   ['commission', 'Commission', vueCommission],
   ['jetons', 'Jetons', vueJetons],
