@@ -17,6 +17,10 @@
           {
             "/": "/l/*",
             "comment": "Le lien d'une ligue"
+          },
+          {
+            "/": "/support/*",
+            "comment": "Support-<ligue>, depuis un courriel de démarrage"
           }
         ]
       }
