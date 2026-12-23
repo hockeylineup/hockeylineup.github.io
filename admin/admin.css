@@ -359,3 +359,8 @@ label.interrupteur input:focus-visible + span { outline: 2px solid var(--bleu); 
 /* Le choix de langue (pages connectées) : comme le bouton du thème. */
 button.langue { background: transparent; color: var(--doux); border: 1px solid var(--ligne); padding: 6px 10px; font-weight: 600; }
 .connexion button.langue { position: fixed; top: 12px; left: 12px; }
+
+/* Démarrage : les textes des courriels. */
+.fiche label.large { display: grid; gap: 4px; }
+textarea.texte-demarrage { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--ligne); background: var(--fond-2); color: var(--texte); resize: vertical; }
