@@ -220,7 +220,9 @@ function tableJoueurs(f, dus, boite) {
   }).sort((a, b) => (b.reste > 0) - (a.reste > 0) || a.nom.localeCompare(b.nom, LOCALE));
   const pastille = (d, i, n) => {
     const etat = !d.reste_cents ? 'paye' : d.echeance && d.echeance < auj ? 'retard' : 'avenir';
-    const texte = (n > 1 ? (i + 1) + '/' + n + ' · ' : '') + argent(d.montant_cents)
+    // Le prix d'un tournoi (« Inscription », « Équipe Loups ») n'est pas un versement.
+    const quoi = d.tournoi ? (d.description || '').split(' — ')[0] : n > 1 ? (i + 1) + '/' + n : '';
+    const texte = (quoi ? quoi + ' · ' : '') + argent(d.montant_cents)
       + (d.echeance ? ' · ' + d.echeance : '');
     return el('span', { classe: 'versement ' + etat, title: { paye: tr('Payé'), retard: tr('En retard'), avenir: tr('À venir') }[etat] }, texte);
   };

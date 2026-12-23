@@ -117,7 +117,7 @@ async function chargerLigue() {
 async function chargerLieux() {
   const id = 'eq.' + etat.ligue;
   [etat.saisons, etat.lieux] = await Promise.all([
-    lire('saisons', { select: 'id,nom', ligue_id: id, order: 'debut.desc.nullslast,nom' }),
+    lire('saisons', { select: 'id,nom', ligue_id: id, order: 'tournoi,debut.desc.nullslast,nom' }),
     lire('lieux', { select: 'id,saison_id,nom,adresse,latitude,longitude', ligue_id: id, order: 'nom' }),
   ]);
   try {
