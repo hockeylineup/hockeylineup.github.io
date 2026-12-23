@@ -341,6 +341,7 @@ function reveiller() {
 const ONGLETS = [
   ['tableau', 'Vue d’ensemble', vueTableau],
   ['ligues', 'Ligues', vueLigues],
+  ['tournois', 'Tournois', vueTournois],
   ['utilisateurs', 'Utilisateurs', vueUtilisateurs],
   ['admins', 'Administrateurs', vueAdmins],
   ['support', 'Support', vueSupport],
@@ -435,6 +436,29 @@ async function vueLigues(filtre) {
         el('td', {}, l.nom), el('td', {}, nomRegion(l.region)), el('td', {}, l.gerants || '—'),
         el('td', {}, l.joueurs), el('td', {}, l.saisons), el('td', {}, l.equipes),
         el('td', {}, date(l.cree_le))))));
+}
+
+// --- Tournois (22 décembre 2026) ---------------------------------------------
+// Tous les tournois, du plus récent. Ils se gèrent dans l'app ; la ligue
+// s'ouvre d'ici. L'interrupteur `tournois_actifs` est dans Paramètres.
+const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Groupes puis élimination' };
+const STATUTS_TOURNOI = { preparation: 'En préparation', en_cours: 'En cours', termine: 'Terminé' };
+
+async function vueTournois() {
+  const ts = await rpc('admin_tournois');
+  const actifs = await rpc('tournois_actifs');
+  return el('section', {}, el('h2', {}, 'Tournois (' + ts.length + ')'),
+    el('p', { classe: 'doux' }, actifs ? 'Les gérants peuvent créer des tournois.'
+      : 'Fermés aux gérants : tournois_actifs est à Non dans Paramètres.'),
+    tableau(['Tournoi', 'Ligue', 'Formule', 'Statut', 'Inscription', 'Inscrits', 'Équipes', 'Matchs', 'Dates', 'Créé'],
+      ts.map((t) => el('tr', { classe: 'cliquable', onclick: () => aller('ligue', t.ligue_id) },
+        el('td', {}, t.nom), el('td', {}, t.ligue), el('td', {}, MECANIQUES[t.mecanique] || t.mecanique),
+        el('td', {}, STATUTS_TOURNOI[t.statut] || t.statut),
+        el('td', {}, t.inscription === 'ouverte' ? 'Lien ouvert' : 'Invitation'),
+        el('td', {}, t.invites ? t.inscrits + ' (+' + t.invites + ' invités)' : String(t.inscrits)),
+        el('td', {}, t.equipes), el('td', {}, t.joues + ' / ' + t.matchs),
+        el('td', {}, t.debut ? t.debut + (t.fin && t.fin !== t.debut ? ' – ' + t.fin : '') : '—'),
+        el('td', {}, date(t.cree_le))))));
 }
 
 function nomRegion(code) {
