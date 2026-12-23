@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://wkjyeyswlvdkaalhslvw.supabase.co https://supabase.lautmandam.mywire.org; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>EspaceLigue · Tournoi</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=2">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="any">
+  <link rel="stylesheet" href="../l/l.css?v=1">
+  <link rel="stylesheet" href="t.css?v=1">
+  <script src="../commun/langue.js?v=1" defer></script>
+  <script src="en.js?v=1" defer></script>
+  <script src="t.js?v=1" defer></script>
+</head>
+<body>
+  <!-- Le lien d'inscription d'un tournoi. Avec l'app installée, le téléphone
+       l'ouvre dans EspaceLigue sans passer ici. Sans l'app : de quoi l'installer. -->
+  <main>
+    <img id="logo" src="../marque/icone-256.png?v=2" alt="" width="88" height="88">
+    <p class="marque"><img src="../marque/mot-sombre.svg" alt="EspaceLigue"></p>
+    <h1 id="titre" data-tr>Tournoi</h1>
+    <p id="texte" data-tr>Chargement…</p>
+    <dl id="details" hidden></dl>
+    <div id="magasins" hidden>
+      <a id="ouvrir" class="bouton" href="#" data-tr>J'ai l'app : m'inscrire</a>
+      <a id="ios" class="bouton secondaire" href="#" data-tr>Installer sur iPhone</a>
+      <a id="android" class="bouton secondaire" href="#" data-tr>Installer sur Android</a>
+      <p class="note" data-tr>Une fois l'app installée et ton compte créé, rouvre ce lien.</p>
+    </div>
+  </main>
+</body>
+</html>

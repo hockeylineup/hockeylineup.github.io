@@ -1,0 +1,4 @@
+#details { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 24px 0 0; text-align: left;
+           background: #111d33; border-radius: 14px; padding: 16px; }
+#details dt { color: #9fb0cc; font-size: .85rem; }
+#details dd { margin: 0; color: #f2f5fa; font-weight: 600; }

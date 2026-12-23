@@ -6,7 +6,7 @@
 'use strict';
 
 const JOURS = [[2, tr('Lun')], [3, tr('Mar')], [4, tr('Mer')], [5, tr('Jeu')], [6, tr('Ven')], [7, tr('Sam')], [1, tr('Dim')]];
-const sai = { liste: [], choisie: null, equipes: [], matchs: [], joueurs: [], deLaSaison: new Set(), effectifs: {} };
+const sai = { liste: [], tournois: [], choisie: null, equipes: [], matchs: [], joueurs: [], deLaSaison: new Set(), effectifs: {} };
 
 function vueSaisons() {
   const boite = el('div');
@@ -17,8 +17,11 @@ function vueSaisons() {
 async function chargerSaisons(boite) {
   boite.replaceChildren(el('p', { classe: 'doux' }, tr('Chargement…')));
   try {
-    sai.liste = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,frais_gardien_cents,mode,categorie', ligue_id: 'eq.' + etat.ligue,
-                                        order: 'debut.desc.nullslast,nom' });
+    // Un tournoi est une saison à part : il se gère dans l'app (22 décembre 2026).
+    const toutes = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,frais_gardien_cents,mode,categorie,tournoi',
+                                           ligue_id: 'eq.' + etat.ligue, order: 'debut.desc.nullslast,nom' });
+    sai.liste = toutes.filter((s) => !s.tournoi);
+    sai.tournois = toutes.filter((s) => s.tournoi);
     if (!sai.liste.some((s) => s.id === sai.choisie)) sai.choisie = sai.liste[0] ? sai.liste[0].id : null;
     if (sai.choisie) await chargerDetail();
     rendreSaisons(boite);
@@ -57,7 +60,15 @@ function rendreSaisons(boite) {
   boite.replaceChildren(
     sai.liste.length ? el('label', null, tr('Saison'), choix) : el('p', { classe: 'doux' }, tr('Aucune saison.')),
     ...(s ? [carteInfos(s, boite), carteEquipes(s, boite), carteJoueurs(s, boite), carteHoraire(s, boite)] : []),
-    carteNouvelleSaison(boite));
+    carteNouvelleSaison(boite), ...[carteTournois()].filter(Boolean));
+}
+
+// Les tournois de la ligue : leur nom, et où les gérer.
+function carteTournois() {
+  if (!sai.tournois.length) return null;
+  return carte(tr('Tournois'),
+    el('ul', null, sai.tournois.map((t) => el('li', null, t.nom))),
+    el('p', { classe: 'doux' }, tr('Les tournois se gèrent dans l\'app EspaceLigue (Gestion ▸ Avancés ▸ Saisons).')));
 }
 
 function champsSaison(s) {

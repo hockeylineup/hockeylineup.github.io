@@ -21,6 +21,10 @@
           {
             "/": "/support/*",
             "comment": "Support-<ligue>, depuis un courriel de démarrage"
+          },
+          {
+            "/": "/t/*",
+            "comment": "Le lien d'inscription d'un tournoi"
           }
         ]
       }
