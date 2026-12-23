@@ -19,7 +19,7 @@ const code = (new URLSearchParams(location.search).get('c') || '').trim().toLowe
 const brut = (new URLSearchParams(location.search).get('i') || '').trim();
 const jeton = /^[0-9a-f]{32}$/.test(brut) ? brut : null;
 
-const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Poules puis élimination' };
+const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Groupes puis élimination' };
 
 function introuvable() {
   $('titre').textContent = tr('Tournoi introuvable');

@@ -18,7 +18,7 @@ Object.assign(EN, {
   'Inscrits': 'Registered',
   'À la ronde': 'Round robin',
   'Élimination simple': 'Single elimination',
-  'Poules puis élimination': 'Pools then playoffs',
+  'Groupes puis élimination': 'Pools then playoffs',
   '%@ · Ce tournoi est terminé.': '%@ · This tournament is over.',
   '%@ t\'invite à son tournoi. Inscris-toi dans l\'app EspaceLigue.': '%@ invites you to its tournament. Sign up in the EspaceLigue app.',
 });

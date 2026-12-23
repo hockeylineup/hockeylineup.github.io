@@ -440,7 +440,7 @@ async function vueLigues(filtre) {
 // --- Tournois (22 décembre 2026) ---------------------------------------------
 // Tous les tournois, du plus récent. Ils se gèrent dans l'app ; la ligue
 // s'ouvre d'ici. L'interrupteur `tournois_actifs` est dans Paramètres.
-const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Poules puis élimination' };
+const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Groupes puis élimination' };
 const STATUTS_TOURNOI = { preparation: 'En préparation', en_cours: 'En cours', termine: 'Terminé' };
 
 async function vueTournois() {
