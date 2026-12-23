@@ -15,6 +15,10 @@ const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.lineup.man
 const $ = (id) => document.getElementById(id);
 const code = (new URLSearchParams(location.search).get('c') || '').trim().toLowerCase();
 
+// Le jeton d'une invitation par courriel ou SMS : il suit le lien jusque dans l'app.
+const brut = (new URLSearchParams(location.search).get('i') || '').trim();
+const jeton = /^[0-9a-f]{32}$/.test(brut) ? brut : null;
+
 const MECANIQUES = { ronde: 'À la ronde', elimination: 'Élimination simple', poules: 'Poules puis élimination' };
 
 function introuvable() {
@@ -51,7 +55,7 @@ async function charger() {
     const r = await fetch(SUPABASE + '/rest/v1/rpc/tournoi_public', {
       method: 'POST', credentials: 'omit', cache: 'no-store',
       headers: { apikey: CLE, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_code: code }),
+      body: JSON.stringify({ p_code: code, p_jeton: jeton }),
     });
     t = r.ok ? await r.json() : undefined;
   } catch { t = undefined; }
@@ -70,7 +74,7 @@ async function charger() {
   }
   $('texte').textContent = tr('%@ t\'invite à son tournoi. Inscris-toi dans l\'app EspaceLigue.', t.ligue);
   // Un lien du même domaine n'ouvre pas l'app sur iOS : le schéma lineup://.
-  $('ouvrir').href = 'lineup://tournoi?code=' + encodeURIComponent(code);
+  $('ouvrir').href = 'lineup://tournoi?code=' + encodeURIComponent(code) + (jeton ? '&i=' + jeton : '');
   $('ios').href = APP_STORE;
   $('android').href = PLAY_STORE;
   $('magasins').hidden = false;
