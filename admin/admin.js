@@ -610,8 +610,12 @@ async function vueAdmins() {
   const admins = await rpc('admin_administrateurs');
   const courriel = el('input', { type: 'email', placeholder: 'Courriel du compte à nommer' });
   return el('section', {}, el('h2', {}, 'Administrateurs'),
-    tableau(['Nom', 'Courriel', 'Depuis', ''], admins.map((a) => el('tr', {},
+    tableau(['Nom', 'Courriel', 'Depuis', 'Publie au nom d’EspaceLigue', ''], admins.map((a) => el('tr', {},
       el('td', {}, nomDe(a)), el('td', {}, a.courriel), el('td', {}, date(a.ajoute_le)),
+      el('td', {}, a.proprietaire || !etat.proprietaire ? (a.publie_espaceligue ? 'Oui' : 'Non')
+        : el('button', { classe: 'discret', onclick: () => agir('admin_publier_espaceligue',
+            { p_profil: a.id, p_permis: !a.publie_espaceligue }, a.publie_espaceligue ? 'Droit retiré.' : 'Droit accordé.') },
+            a.publie_espaceligue ? 'Oui · Retirer' : 'Non · Permettre')),
       el('td', {}, a.proprietaire ? el('span', { classe: 'pastille proprio' }, 'Propriétaire')
         : etat.proprietaire ? el('button', { classe: 'discret', onclick: () => {
             if (confirmer('Retirer l’accès de ' + a.courriel + ' ?', 'RETIRER')) {
