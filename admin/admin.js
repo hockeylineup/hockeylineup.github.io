@@ -815,6 +815,8 @@ async function vueJetons() {
       interrupteurJetons('jetons_arbitres_actifs', j.actifs_arbitres, 'Arbitres', 'les recherches d’arbitres coûtent des jetons'),
       interrupteurJetons('jetons_matchs_actifs', j.actifs_matchs, 'Matchs', 'créer un match coûte des jetons'),
       entierJetons('jetons_prix_match', j.prix_match, 'Jetons par match créé', 'Prix d’un match enregistré.'),
+      entierJetons('jetons_prix_tournoi', j.prix_tournoi, 'Jetons par tournoi, en plus de ses matchs', 'Prix d’un tournoi enregistré.'),
+      entierJetons('jetons_prix_match_tournoi', j.prix_match_tournoi, 'Jetons par match de tournoi', 'Prix d’un match de tournoi enregistré.'),
       entierJetons('jetons_cadeau_ligue', j.cadeau_ligue, 'Jetons offerts à la création d’une ligue', 'Bienvenue enregistrée.'),
       el('div', { classe: 'actions' }, el('label', {}, 'Valeur d’un jeton ($)', valeur),
         el('button', { onclick: () => agir('admin_changer_parametre',
