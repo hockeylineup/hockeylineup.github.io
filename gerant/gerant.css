@@ -89,3 +89,59 @@ details.carte-formulaire > summary { cursor: pointer; list-style: revert; }
 details.carte-formulaire > summary h3 { display: inline; }
 .joueur-banque small { font-weight: normal; }
 .joueur-banque .succes { color: var(--succes, #2e9d5b); white-space: nowrap; }
+
+/* Séries éliminatoires */
+main#contenu > *, .carte-formulaire > * { min-width: 0; }
+.reglage-series, form.champs > div:has(> .reglage-series) { grid-column: 1 / -1; }
+.reglage-series { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+.reglage-series > .case, .reglage-series > p { grid-column: 1 / -1; margin: 0; }
+.reglage-series + button { justify-self: start; }
+.reglage-series small { display: block; }
+.gestes-series { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0; }
+.champions { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 1.1rem; }
+.champions small { color: #d99a1c; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.pastille-equipe { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--doux); border: 1px solid var(--ligne); }
+.arbre-centre { max-width: 520px; margin: 0 auto; }
+.arbre-centre h4, .colonne-serie h4 { text-align: center; margin: 8px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+.rangee-series { display: flex; justify-content: center; gap: 12px; }
+.rangee-series .carte-serie { flex: 1 1 0; max-width: 250px; }
+.carte-serie { display: grid; gap: 4px; min-width: 0; width: 100%; padding: 10px; text-align: left; font-weight: 400; color: var(--texte);
+  background: var(--fond-2); border: 1px solid var(--ligne); border-radius: 11px; }
+button.carte-serie:hover, button.carte-serie:focus-visible { border-color: var(--bleu); }
+.carte-serie.finale { border: 2px solid #d99a1c; }
+.cote-serie { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cote-serie small { min-width: 1.2em; text-align: right; color: var(--doux); }
+.cote-serie .nom-serie { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cote-serie.gagnant { font-weight: 700; }
+.cote-serie.gagnant b { color: var(--vert); }
+/* Une seule série mène tout droit ; deux se rejoignent. */
+.raccord { position: relative; height: 18px; }
+.raccord::after { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--doux); opacity: .6; }
+.raccord.double::before { content: ''; position: absolute; left: 25%; right: 25%; top: 0; height: 10px; box-sizing: border-box;
+  border: 2px solid var(--doux); border-top: 0; opacity: .6; }
+.raccord.double::after { top: 10px; }
+.raccord.double.bas::before { top: auto; bottom: 0; border-top: 2px solid var(--doux); border-bottom: 0; }
+.raccord.double.bas::after { top: 0; bottom: 10px; }
+.arbre-large { display: flex; overflow-x: auto; padding-bottom: 8px; }
+.colonne-serie { flex: 0 0 176px; display: flex; flex-direction: column; }
+.colonne-serie:last-child { flex-basis: 156px; }
+.colonne-serie:last-child .case-serie { padding-right: 0; }
+.duels-colonne { flex: 1; display: flex; flex-direction: column; }
+.case-serie { flex: 1; min-height: 96px; display: flex; align-items: center; position: relative; padding: 5px 20px 5px 0; }
+.colonne-serie:not(:last-child) .case-serie::after { content: ''; position: absolute; right: 8px; width: 12px; height: 50%;
+  box-sizing: border-box; border-right: 2px solid var(--doux); opacity: .6; }
+.colonne-serie:not(:last-child) .case-serie:nth-child(odd)::after { top: 50%; border-top: 2px solid var(--doux); }
+.colonne-serie:not(:last-child) .case-serie:nth-child(even)::after { bottom: 50%; border-bottom: 2px solid var(--doux); }
+.colonne-serie:not(:first-child) .case-serie::before { content: ''; position: absolute; left: -10px; top: calc(50% - 1px); width: 10px; height: 2px;
+  background: var(--doux); opacity: .6; }
+.fenetre-series { width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px; color: var(--texte);
+  background: var(--carte); border: 1px solid var(--ligne); border-radius: 14px; }
+.fenetre-series::backdrop { background: rgb(0 0 0 / .55); }
+.fenetre-series h3 { margin: 0; outline: 0; }
+.fenetre-series form { display: grid; gap: 12px; }
+.affrontements { display: grid; gap: 8px; }
+.affrontements > div { display: grid; gap: 4px; padding: 8px 10px; background: var(--fond-2); border-radius: 9px; }
+.jours-series { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+table.tableau-series { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.tableau-series td { padding: 6px 4px; border-bottom: 1px solid var(--ligne); }
+table.tableau-series td:last-child { text-align: right; white-space: nowrap; }

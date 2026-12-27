@@ -817,6 +817,9 @@ async function vueJetons() {
       entierJetons('jetons_prix_match', j.prix_match, 'Jetons par match créé', 'Prix d’un match enregistré.'),
       entierJetons('jetons_prix_tournoi', j.prix_tournoi, 'Jetons par tournoi, en plus de ses matchs', 'Prix d’un tournoi enregistré.'),
       entierJetons('jetons_prix_match_tournoi', j.prix_match_tournoi, 'Jetons par match de tournoi', 'Prix d’un match de tournoi enregistré.'),
+      // Absent d'une base d'avant les séries (27 décembre 2026).
+      j.prix_match_series == null ? null
+        : entierJetons('jetons_prix_match_series', j.prix_match_series, 'Jetons par match de séries éliminatoires', 'Prix d’un match de séries enregistré.'),
       entierJetons('jetons_cadeau_ligue', j.cadeau_ligue, 'Jetons offerts à la création d’une ligue', 'Bienvenue enregistrée.'),
       el('div', { classe: 'actions' }, el('label', {}, 'Valeur d’un jeton ($)', valeur),
         el('button', { onclick: () => agir('admin_changer_parametre',

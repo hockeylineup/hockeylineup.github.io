@@ -23,7 +23,7 @@ async function chargerSaisons(boite) {
     sai.liste = toutes.filter((s) => !s.tournoi);
     sai.tournois = toutes.filter((s) => s.tournoi);
     if (!sai.liste.some((s) => s.id === sai.choisie)) sai.choisie = sai.liste[0] ? sai.liste[0].id : null;
-    if (sai.choisie) await chargerDetail();
+    await Promise.all([sai.choisie ? chargerDetail() : null, chargerSeries(sai.choisie)]);
     rendreSaisons(boite);
   } catch (e) { boite.replaceChildren(); dire(e.message, true); }
 }
@@ -59,7 +59,7 @@ function rendreSaisons(boite) {
   const s = sai.liste.find((x) => x.id === sai.choisie);
   boite.replaceChildren(
     sai.liste.length ? el('label', null, tr('Saison'), choix) : el('p', { classe: 'doux' }, tr('Aucune saison.')),
-    ...(s ? [carteInfos(s, boite), carteEquipes(s, boite), carteJoueurs(s, boite), carteHoraire(s, boite)] : []),
+    ...(s ? [carteInfos(s, boite), carteEquipes(s, boite), carteJoueurs(s, boite), carteHoraire(s, boite), carteSeries(s, boite)].filter(Boolean) : []),
     carteNouvelleSaison(boite), ...[carteTournois()].filter(Boolean));
 }
 
@@ -210,14 +210,19 @@ function carteNouvelleSaison(boite) {
   const heure = el('input', { type: 'time', valeur: '21:00', 'aria-label': tr('Heure') });
   const horaire = el('div', { hidden: true }, el('p', { classe: 'doux' }, tr('Pickup : Blancs et Noirs, et un match chaque jour coché.')),
     el('div', { classe: 'en-ligne' }, ...cases, heure));
-  mode.addEventListener('change', () => { horaire.hidden = mode.value !== 'pickup'; });
-  return carte(tr('Nouvelle saison'), el('form', { classe: 'champs', onsubmit: (ev) => {
+  const reglage = reglageDe(null);
+  const series = el('div', { hidden: !ser.offertes }, champsSeries(reglage, 0, null));
+  mode.addEventListener('change', () => { horaire.hidden = mode.value !== 'pickup'; series.hidden = !ser.offertes || mode.value !== 'fixe'; });
+  return carte(tr('Nouvelle saison'), el('form', { classe: 'champs', onsubmit: async (ev) => {
     ev.preventDefault();
     const ligne = { ligue_id: etat.ligue, mode: mode.value, ...c.ligne() };
     if (ligne.debut && ligne.fin && ligne.fin < ligne.debut) { dire(tr('La fin vient avant le début.'), true); return; }
-    agirSaison(boite, async () => {
+    let refus = null;
+    await agirSaison(boite, async () => {
       const [s] = await rest('POST', 'saisons', ligne, { Prefer: 'return=representation' });
       sai.choisie = s.id;
+      // La saison existe déjà : une erreur ici ne l'annule pas, un second essai la doublerait.
+      if (mode.value === 'fixe' && reglage.actif) await rpc('regler_series', corpsReglage(s.id, reglage)).catch((e) => { refus = e.message; });
       const jours = new Set(cases.filter((x) => x.firstChild.checked).map((x) => Number(x.firstChild.value)));
       if (mode.value !== 'pickup' || !jours.size || !ligne.debut || !ligne.fin) return;
       const [blancs] = await rest('POST', 'equipes', { saison_id: s.id, ligue_id: etat.ligue, nom: 'Blancs', couleur: '#F5F5F5' },
@@ -228,8 +233,9 @@ function carteNouvelleSaison(boite) {
       if (dates.length) await rest('POST', 'matchs', dates.map((d) => ({ saison_id: s.id, ligue_id: etat.ligue,
         domicile: blancs.id, visiteur: noirs.id, debut: d })), { Prefer: 'return=minimal' });
     }, tr('Saison créée.'));
+    if (refus) dire(refus, true);
   } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Mode'), mode), el('label', null, tr('Catégorie'), c.categorie),
      el('label', null, tr('Début'), c.debut),
-     el('label', null, tr('Fin'), c.fin), el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien, horaire,
+     el('label', null, tr('Fin'), c.fin), el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien, horaire, series,
      el('button', { type: 'submit' }, tr('Créer la saison'))));
 }
