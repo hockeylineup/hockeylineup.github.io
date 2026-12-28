@@ -18,7 +18,7 @@ async function chargerSaisons(boite) {
   boite.replaceChildren(el('p', { classe: 'doux' }, tr('Chargement…')));
   try {
     // Un tournoi est une saison à part : il se gère dans l'app (22 décembre 2026).
-    const toutes = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,frais_gardien_cents,mode,categorie,tournoi',
+    const toutes = await lire('saisons', { select: 'id,nom,debut,fin,frais_joueur_cents,frais_gardien_cents,mode,categorie,tournoi,format_jeu',
                                            ligue_id: 'eq.' + etat.ligue, order: 'debut.desc.nullslast,nom' });
     sai.liste = toutes.filter((s) => !s.tournoi);
     sai.tournois = toutes.filter((s) => s.tournoi);
@@ -88,7 +88,11 @@ function champsSaison(s) {
   const categorie = el('select', null, el('option', { value: '' }, tr('Comme la ligue')),
     CATEGORIES.map(([v, t]) => el('option', { value: v }, t)));
   categorie.value = (s && s.categorie) || '';
-  return { nom, debut, fin, frais, champGardien, categorie, ligne: () => ({ nom: nom.value.trim(), debut: debut.value || null, fin: fin.value || null,
+  // Changer le format ajuste la composition et les matchs à venir (la base s'en charge).
+  const format = el('select', null, formatsJeu().map(([v, t]) => el('option', { value: v }, t)));
+  format.value = (s && s.format_jeu) || etat.parametres.format_jeu || '5c5';
+  const champFormat = formatsJeu().length > 1 ? el('label', null, tr('Format de jeu'), format) : null;
+  return { nom, debut, fin, frais, champGardien, champFormat, categorie, ligne: () => ({ ...(champFormat ? { format_jeu: format.value } : {}), nom: nom.value.trim(), debut: debut.value || null, fin: fin.value || null,
     categorie: categorie.value || null,
     ...(titulaire() ? { frais_joueur_cents: Math.max(0, Math.round(Number(frais.value) * 100) || 0),
       ...(champGardien ? { frais_gardien_cents: gardien.value.trim() === '' ? null
@@ -105,7 +109,7 @@ function carteInfos(s, boite) {
       ev.preventDefault();
       agirSaison(boite, () => rest('PATCH', 'saisons?id=eq.' + s.id, c.ligne(), { Prefer: 'return=minimal' }), tr('Enregistré.'));
     } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Début'), c.debut), el('label', null, tr('Fin'), c.fin),
-       el('label', null, tr('Catégorie'), c.categorie),
+       c.champFormat, el('label', null, tr('Catégorie'), c.categorie),
        el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien,
        el('button', { type: 'submit' }, tr('Enregistrer'))),
     el('p', null, el('button', { type: 'button', classe: 'danger', onclick: () => {
@@ -234,7 +238,7 @@ function carteNouvelleSaison(boite) {
         domicile: blancs.id, visiteur: noirs.id, debut: d })), { Prefer: 'return=minimal' });
     }, tr('Saison créée.'));
     if (refus) dire(refus, true);
-  } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Mode'), mode), el('label', null, tr('Catégorie'), c.categorie),
+  } }, el('label', null, tr('Nom'), c.nom), el('label', null, tr('Mode'), mode), c.champFormat, el('label', null, tr('Catégorie'), c.categorie),
      el('label', null, tr('Début'), c.debut),
      el('label', null, tr('Fin'), c.fin), el('label', null, tr('Frais par joueur régulier ($)'), c.frais), c.champGardien, horaire, series,
      el('button', { type: 'submit' }, tr('Créer la saison'))));

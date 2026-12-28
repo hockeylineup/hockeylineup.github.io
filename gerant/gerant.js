@@ -7,7 +7,7 @@
 // Les colonnes de `ligues` que la page lit : celles de ParametresLigue (iOS).
 const COLONNES = 'id,nom,sport,mode_remplacement,avis_absence,avis_disponible,avis_retenue,recherche_auto_fixe,'
   + 'remplacement_calibre,confirmation_pickup,stats_penalites,stats_gardiens,stats_temps,stats_tirs,classement,'
-  + 'points_victoire,points_nul,points_defaite,rappel_jours,nb_trios,nb_paires,region,arbitre_inclus,nb_arbitres,'
+  + 'points_victoire,points_nul,points_defaite,rappel_jours,nb_trios,nb_paires,format_jeu,region,arbitre_inclus,nb_arbitres,'
   + 'tranche_age,trouvable,categorie';
 
 const MODES = [['manuel', tr('Le gérant choisit')], ['automatique', tr('Premier arrivé, premier servi')]];
@@ -15,6 +15,9 @@ const PORTEES = [['equipe', tr('Équipe')], ['ligue', tr('Ligue')], ['tous', tr(
 const TRANCHES = [['moins_30', tr('Moins de 30 ans')], ['30_44', tr('30 à 44 ans')], ['45_54', tr('45 à 54 ans')], ['55_plus', tr('55 ans et +')]];
 // Masculin, féminin ou mixte (23 novembre 2026) : filtre les recherches de remplaçants.
 const CATEGORIES = [['masculin', tr('Masculin')], ['feminin', tr('Féminin')], ['mixte', tr('Mixte')]];
+// Le format de jeu, pour un sport qui en offre plusieurs (`sports.formats_jeu`).
+const FORMATS_JEU = [['5c5', tr('5 contre 5')], ['3c3', tr('3 contre 3')]];
+const formatsJeu = () => FORMATS_JEU.filter(([v]) => etat.formats.includes(v));
 const SENS = [['aucun', tr('Gratuit')], ['remplacant_paie', tr('Le remplaçant paie')], ['remplacant_paye', tr('Le remplaçant est payé')]];
 const JOURS_RAPPEL = [1, 2, 3, 5, 7];
 
@@ -23,7 +26,7 @@ const JOURS_RAPPEL = [1, 2, 3, 5, 7];
 
 // `liste` : sur téléphone, la liste des réglages plutôt qu'un sujet (comme les Réglages de l'iPhone).
 const etat = { ligues: [], ligue: null, parametres: null, regions: [], positions: [], tarifs: [], sujet: 'ligue', liste: true, occupe: false,
-                saisons: [], lieux: [], arenas: [], liens: {} };
+                saisons: [], lieux: [], arenas: [], liens: {}, formats: [] };
 const STATUTS_ARENA = { demandee: tr('En attente de l’aréna'), acceptee: tr('Acceptée par l’aréna'), refusee: tr('Refusée par l’aréna') };
 
 // `reussi` : le badge bleu d'une opération réussie.
@@ -102,6 +105,8 @@ async function chargerLigue() {
     etat.parametres = ligues[0];
     etat.tarifs = tarifs;
     etat.regions = regions;
+    const [sport] = await lire('sports', { select: 'formats_jeu', code: 'eq.' + etat.parametres.sport });
+    etat.formats = (sport && sport.formats_jeu) || [];
     etat.positions = await lire('positions', { select: 'code,nom', sport: 'eq.' + etat.parametres.sport, order: 'ordre' });
     await chargerLieux();
   } catch (e) {
@@ -284,12 +289,14 @@ const VUES = {
     rappel.value = String(p.rappel_jours || 0);
     return [
       carte(tr('Rappel'), el('label', null, tr('Rappel avant chaque match'), rappel)),
+      formatsJeu().length > 1 ? carte(tr('Format de jeu'), choix(tr('Nouvelles saisons'), 'format_jeu', FORMATS_JEU)) : null,
       carte(tr('Lineup en équipes fixes'), el('div', { classe: 'champs' },
-        nombre(tr('Trios d\'attaquants'), 'nb_trios', 1, 9, 2), nombre(tr('Paires de défenseurs'), 'nb_paires', 1, 9, 2))),
+        nombre(p.format_jeu === '3c3' ? tr('Trios de joueurs') : tr('Trios d\'attaquants'), 'nb_trios', 1, 9, 2),
+        p.format_jeu === '3c3' ? null : nombre(tr('Paires de défenseurs'), 'nb_paires', 1, 9, 2))),
       carte(tr('Arbitre'), bascule(tr('Inclure l\'arbitre dans la ligue'), 'arbitre_inclus'),
         p.arbitre_inclus ? nombre(tr('Arbitres par match'), 'nb_arbitres', 1, 4, 1) : null),
       carte(tr('Pickup'), bascule(tr('Les réguliers confirment leur présence'), 'confirmation_pickup')),
-    ];
+    ].filter(Boolean);
   },
 
   remplacements() {
