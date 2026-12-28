@@ -43,7 +43,6 @@ Object.assign(EN, {
   'Le gérant choisit': 'The manager picks',
   'Le remplaçant est payé': 'The sub gets paid',
   'Le remplaçant paie': 'The sub pays',
-  'Les réguliers confirment leur présence': 'Regulars confirm their attendance',
   'Lieu ajouté.': 'Venue added.',
   'Lieu ajouté. Demande envoyée à %@.': 'Venue added. Request sent to %@.',
   'Lieu délié de l’aréna.': 'Venue unlinked from the arena.',

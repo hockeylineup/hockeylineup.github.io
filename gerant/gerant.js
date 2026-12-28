@@ -6,7 +6,7 @@
 
 // Les colonnes de `ligues` que la page lit : celles de ParametresLigue (iOS).
 const COLONNES = 'id,nom,sport,mode_remplacement,avis_absence,avis_disponible,avis_retenue,recherche_auto_fixe,'
-  + 'remplacement_calibre,confirmation_pickup,stats_penalites,stats_gardiens,stats_temps,stats_tirs,classement,'
+  + 'remplacement_calibre,stats_penalites,stats_gardiens,stats_temps,stats_tirs,classement,'
   + 'points_victoire,points_nul,points_defaite,rappel_jours,nb_trios,nb_paires,format_jeu,region,arbitre_inclus,nb_arbitres,'
   + 'tranche_age,trouvable,categorie';
 
@@ -295,7 +295,6 @@ const VUES = {
         p.format_jeu === '3c3' ? null : nombre(tr('Paires de défenseurs'), 'nb_paires', 1, 9, 2))),
       carte(tr('Arbitre'), bascule(tr('Inclure l\'arbitre dans la ligue'), 'arbitre_inclus'),
         p.arbitre_inclus ? nombre(tr('Arbitres par match'), 'nb_arbitres', 1, 4, 1) : null),
-      carte(tr('Pickup'), bascule(tr('Les réguliers confirment leur présence'), 'confirmation_pickup')),
     ].filter(Boolean);
   },
 
