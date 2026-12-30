@@ -68,7 +68,7 @@ function carteTournois() {
   if (!sai.tournois.length) return null;
   return carte(tr('Tournois'),
     el('ul', null, sai.tournois.map((t) => el('li', null, t.nom))),
-    el('p', { classe: 'doux' }, tr('Les tournois se gèrent dans l\'app EspaceLigue (Gestion ▸ Avancés ▸ Saisons).')));
+    el('p', { classe: 'doux' }, tr('Les tournois se gèrent dans l\'app EspaceLigue (Gestion ▸ Avancés ▸ Saisons et tournois).')));
 }
 
 function champsSaison(s) {

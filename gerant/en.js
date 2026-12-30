@@ -99,7 +99,7 @@ Object.assign(EN, {
   'Autre': 'Other',
   'Aucune saison.': 'No season.',
   'Tournois': 'Tournaments',
-  'Les tournois se gèrent dans l\'app EspaceLigue (Gestion ▸ Avancés ▸ Saisons).': 'Tournaments are managed in the EspaceLigue app (Management ▸ Advanced ▸ Seasons).',
+  'Les tournois se gèrent dans l\'app EspaceLigue (Gestion ▸ Avancés ▸ Saisons et tournois).': 'Tournaments are managed in the EspaceLigue app (Management ▸ Advanced ▸ Seasons and tournaments).',
   'Saison': 'Season',
   'Chargement…': 'Loading…',
   'Sommaire': 'Summary',
