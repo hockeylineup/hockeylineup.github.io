@@ -803,13 +803,27 @@ function entierJetons(cle, valeur, titre, message) {
       { p_cle: cle, p_valeur: parseInt(champ.value, 10) || 0 }, message) }, 'Enregistrer'));
 }
 
+// Un achat contesté auprès de la banque. La réponse se donne dans Stripe.
+const ETATS_LITIGE = { ouvert: 'jetons bloqués', perdu: 'perdu, jetons retirés', libere: 'clos, jetons libérés' };
+function litigesJetons(litiges) {
+  if (!litiges.length) return null;
+  return el('div', {}, el('h3', {}, 'Achats contestés'),
+    tableau(['Ouvert', 'Ligue', 'Jetons', 'Montant', 'État', 'Répondre avant', ''], litiges.map((l) =>
+      el('tr', {}, el('td', {}, date(l.cree_le, true)), el('td', {}, l.ligue_nom || 'introuvable'), el('td', {}, l.jetons),
+        el('td', {}, argent(l.montant_cents)), el('td', {}, ETATS_LITIGE[l.etat] || l.etat),
+        el('td', {}, l.etat === 'ouvert' && l.repondre_avant ? date(l.repondre_avant, true) : ''),
+        el('td', {}, el('a', { href: 'https://dashboard.stripe.com/disputes/' + encodeURIComponent(l.id),
+          target: '_blank', rel: 'noopener' }, 'Stripe'))))));
+}
+
 async function vueJetons() {
-  const j = await rpc('admin_jetons');
+  // Absent d'une base d'avant les litiges : la page s'ouvre quand même.
+  const [j, litiges] = await Promise.all([rpc('admin_jetons'), rpc('admin_litiges_jetons').catch(() => [])]);
   const tarifs = j.tarifs.map((t) => ({ t, champ: el('input', { inputmode: 'numeric', value: t.jetons }) }));
   const valeur = el('input', { inputmode: 'decimal', value: (j.valeur_cents / 100).toFixed(2).replace('.', ',') });
   const paquetJetons = el('input', { inputmode: 'numeric', placeholder: '100' });
   const paquetPrix = el('input', { inputmode: 'decimal', placeholder: '20,00' });
-  return el('section', {}, el('h2', {}, 'Jetons'),
+  return el('section', {}, el('h2', {}, 'Jetons'), litigesJetons(litiges),
     el('div', { classe: 'fiche' },
       interrupteurJetons('jetons_actifs', j.actifs, 'Remplaçants', 'les recherches dans la banque générale coûtent des jetons'),
       interrupteurJetons('jetons_arbitres_actifs', j.actifs_arbitres, 'Arbitres', 'les recherches d’arbitres coûtent des jetons'),

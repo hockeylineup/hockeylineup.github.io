@@ -27,6 +27,7 @@ Object.assign(EN, {
   'Les jetons appartiennent à une ligue. Ce compte n’en gère aucune.': 'Tokens belong to a league. This account doesn’t manage any.',
   'Disponibles': 'Available',
   '%@ de côté pour des recherches en cours': '%@ set aside for open searches',
+  '%@ bloqués : achat contesté': '%@ on hold: disputed purchase',
   'Voir l’historique →': 'See history →',
   'Coût d’une recherche': 'Cost of a search',
   'Les jetons arrivent bientôt. Les recherches restent gratuites d’ici là.': 'Tokens are coming soon. Searches stay free until then.',

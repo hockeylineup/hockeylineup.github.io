@@ -123,6 +123,7 @@ function carteSolde() {
       el('span', { classe: 'libelle' }, tr('Disponibles')),
       el('b', {}, jetons(j.disponibles)),
       j.reserves ? el('span', { classe: 'doux' }, tr('%@ de côté pour des recherches en cours', jetons(j.reserves))) : null,
+      j.contestes ? el('span', { classe: 'doux' }, tr('%@ bloqués : achat contesté', jetons(j.contestes))) : null,
       j.mouvements.length ? el('button', { type: 'button', classe: 'lien', onclick: () => aller('transactions') }, tr('Voir l’historique →')) : null),
     prix.length ? el('ul', { classe: 'prix' }, el('li', { classe: 'libelle' }, tr('Coût d’une recherche')), prix.map(([g, n]) =>
       el('li', {}, el('span', {}, GENRES[g] || g), el('b', {}, jetons(n))))) : null,
