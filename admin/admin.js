@@ -432,11 +432,14 @@ async function vueLigues(filtre) {
   const ligues = await rpc('admin_ligues', { p_recherche: filtre || null });
   return el('section', {}, el('h2', {}, 'Ligues (' + ligues.length + ')'),
     recherche(filtre, (v) => aller('ligues', v)),
-    tableau(['Nom', 'Région', 'Gérants', 'Joueurs', 'Saisons', 'Équipes', 'Créée'],
-      ligues.map((l) => el('tr', { classe: 'cliquable', onclick: () => aller('ligue', l.id) },
-        el('td', {}, l.nom), el('td', {}, nomRegion(l.region)), el('td', {}, l.gerants || '—'),
-        el('td', {}, l.joueurs), el('td', {}, l.saisons), el('td', {}, l.equipes),
-        el('td', {}, date(l.cree_le))))));
+    listeTriable('ligues', [
+      { titre: 'Nom', valeur: (l) => l.nom, filtre: 'texte' },
+      { titre: 'Région', valeur: (l) => (l.region ? nomRegion(l.region) : ''), montre: (l) => nomRegion(l.region), filtre: 'choix' },
+      { titre: 'Gérants', valeur: (l) => l.gerants, montre: (l) => l.gerants || '—', filtre: 'texte' },
+      { titre: 'Joueurs', valeur: (l) => l.joueurs }, { titre: 'Saisons', valeur: (l) => l.saisons },
+      { titre: 'Équipes', valeur: (l) => l.equipes },
+      { titre: 'Créée', valeur: (l) => l.cree_le, montre: (l) => date(l.cree_le) },
+    ], ligues, (l) => aller('ligue', l.id)));
 }
 
 // --- Tournois (22 décembre 2026) ---------------------------------------------
@@ -451,15 +454,19 @@ async function vueTournois() {
   return el('section', {}, el('h2', {}, 'Tournois (' + ts.length + ')'),
     el('p', { classe: 'doux' }, actifs ? 'Les gérants peuvent créer des tournois.'
       : 'Fermés aux gérants : tournois_actifs est à Non dans Paramètres.'),
-    tableau(['Tournoi', 'Ligue', 'Formule', 'Statut', 'Inscription', 'Inscrits', 'Équipes', 'Matchs', 'Dates', 'Créé'],
-      ts.map((t) => el('tr', { classe: 'cliquable', onclick: () => aller('ligue', t.ligue_id) },
-        el('td', {}, t.nom), el('td', {}, t.ligue), el('td', {}, MECANIQUES[t.mecanique] || t.mecanique),
-        el('td', {}, STATUTS_TOURNOI[t.statut] || t.statut),
-        el('td', {}, t.inscription === 'ouverte' ? 'Lien ouvert' : 'Invitation'),
-        el('td', {}, t.invites ? t.inscrits + ' (+' + t.invites + ' invités)' : String(t.inscrits)),
-        el('td', {}, t.equipes), el('td', {}, t.joues + ' / ' + t.matchs),
-        el('td', {}, t.debut ? t.debut + (t.fin && t.fin !== t.debut ? ' – ' + t.fin : '') : '—'),
-        el('td', {}, date(t.cree_le))))));
+    listeTriable('tournois', [
+      { titre: 'Tournoi', valeur: (t) => t.nom, filtre: 'texte' }, { titre: 'Ligue', valeur: (t) => t.ligue, filtre: 'texte' },
+      { titre: 'Formule', valeur: (t) => MECANIQUES[t.mecanique] || t.mecanique, filtre: 'choix' },
+      { titre: 'Statut', valeur: (t) => STATUTS_TOURNOI[t.statut] || t.statut, filtre: 'choix' },
+      { titre: 'Inscription', valeur: (t) => (t.inscription === 'ouverte' ? 'Lien ouvert' : 'Invitation'), filtre: 'choix' },
+      { titre: 'Inscrits', valeur: (t) => t.inscrits,
+        montre: (t) => (t.invites ? t.inscrits + ' (+' + t.invites + ' invités)' : t.inscrits) },
+      { titre: 'Équipes', valeur: (t) => t.equipes },
+      { titre: 'Matchs', valeur: (t) => t.matchs, montre: (t) => t.joues + ' / ' + t.matchs },
+      { titre: 'Dates', valeur: (t) => t.debut,
+        montre: (t) => (t.debut ? t.debut + (t.fin && t.fin !== t.debut ? ' – ' + t.fin : '') : '—') },
+      { titre: 'Créé', valeur: (t) => t.cree_le, montre: (t) => date(t.cree_le) },
+    ], ts, (t) => aller('ligue', t.ligue_id)));
 }
 
 function nomRegion(code) {
@@ -476,18 +483,22 @@ async function chargerRegions() {
   etat.regions = r.ok ? await r.json() : [];
 }
 
+const statutsDe = (u) => [u.proprietaire ? 'Propriétaire' : u.admin ? 'Admin' : null,
+  u.remplacant_commun ? 'Banque générale' : null].filter(Boolean);
+
 async function vueUtilisateurs(filtre) {
   const us = await rpc('admin_utilisateurs', { p_recherche: filtre || null, p_limite: 500 });
   return el('section', {}, el('h2', {}, 'Utilisateurs (' + us.length + ')'),
     recherche(filtre, (v) => aller('utilisateurs', v)),
-    tableau(['Nom', 'Courriel', 'Téléphone', 'Ligues', 'Inscrit', 'Dernière connexion', ''],
-      us.map((u) => el('tr', { classe: 'cliquable', onclick: () => aller('utilisateur', u.id) },
-        el('td', {}, nomDe(u)), el('td', {}, u.courriel), el('td', {}, u.telephone || '—'),
-        el('td', {}, u.ligues), el('td', {}, date(u.cree_le)),
-        el('td', {}, date(u.derniere_connexion, true)),
-        el('td', {}, u.proprietaire ? el('span', { classe: 'pastille proprio' }, 'Propriétaire')
-          : u.admin ? el('span', { classe: 'pastille' }, 'Admin')
-          : u.remplacant_commun ? el('span', { classe: 'pastille' }, 'Banque générale') : '')))));
+    listeTriable('utilisateurs', [
+      { titre: 'Nom', valeur: nomDe, filtre: 'texte' }, { titre: 'Courriel', valeur: (u) => u.courriel, filtre: 'texte' },
+      { titre: 'Téléphone', valeur: (u) => u.telephone, montre: (u) => u.telephone || '—', filtre: 'texte' },
+      { titre: 'Ligues', valeur: (u) => u.ligues },
+      { titre: 'Inscrit', valeur: (u) => u.cree_le, montre: (u) => date(u.cree_le) },
+      { titre: 'Dernière connexion', valeur: (u) => u.derniere_connexion, montre: (u) => date(u.derniere_connexion, true) },
+      { titre: 'Statut', valeur: statutsDe, filtre: 'choix', montre: (u) => statutsDe(u).flatMap((s) =>
+        [el('span', { classe: s === 'Propriétaire' ? 'pastille proprio' : 'pastille' }, s), ' ']) },
+    ], us, (u) => aller('utilisateur', u.id)));
 }
 
 async function vueAdmins() {
@@ -832,9 +843,11 @@ async function jetonsLigue(id) {
 async function vueJournal() {
   const js = await rpc('admin_journal', { p_limite: 300 });
   return el('section', {}, el('h2', {}, 'Journal'),
-    tableau(['Quand', 'Qui', 'Action', 'Détail'], js.map((j) => el('tr', {},
-      el('td', {}, date(j.fait_le, true)), el('td', {}, j.auteur), el('td', {}, j.action),
-      el('td', {}, el('pre', {}, JSON.stringify(j.detail)))))));
+    listeTriable('journal', [
+      { titre: 'Quand', valeur: (j) => j.fait_le, montre: (j) => date(j.fait_le, true) },
+      { titre: 'Qui', valeur: (j) => j.auteur, filtre: 'choix' }, { titre: 'Action', valeur: (j) => j.action, filtre: 'texte' },
+      { titre: 'Détail', valeur: (j) => JSON.stringify(j.detail), montre: (j) => el('pre', {}, JSON.stringify(j.detail)), filtre: 'texte' },
+    ], js));
 }
 
 // --- EspaceLigue Pro : organisations (11 octobre 2026) -------------------------
