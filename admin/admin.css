@@ -381,3 +381,25 @@ button.discret.retrait { color: var(--rouge); }
   border-radius: 999px; padding: 7px 14px; font-weight: 500; }
 .choix-multiples button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
 .reglage-membre { display: grid; gap: 12px; }
+
+/* La page d'une ligue. */
+.vue-ligue .entete-ligue { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0; }
+.vue-ligue .segments { flex-wrap: wrap; }
+.reglages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.reglages .fiche { margin: 0; gap: 0; min-width: 0; }
+.reglages .fiche h3 { margin: 0 0 6px; }
+.reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0;
+  border-top: 1px solid var(--ligne); color: var(--texte); font-size: .95rem; }
+.reglage.large { display: grid; justify-content: stretch; }
+.reglage select, .reglage input:not([type="checkbox"]) { width: auto; max-width: 58%; min-width: 0; margin: 0; }
+.reglage input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--bleu); }
+.choix-personne { display: grid; gap: 8px; }
+.choix-personne .outils { margin: 0; }
+.choix-personne select { height: auto; width: 100%; }
+.equipe { display: inline-flex; align-items: center; gap: 10px; }
+.marque-equipe { width: 26px; height: 26px; object-fit: contain; flex: none; }
+.marque-equipe.ronde { border-radius: 50%; border: 1px solid var(--ligne); object-fit: cover; }
+.teintes { display: flex; flex-wrap: wrap; gap: 8px; }
+.teintes button { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--ligne); }
+.teintes button[aria-pressed="true"] { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.vue-ligue > .fiche.rangs + .fiche.rangs { margin-top: 14px; }
