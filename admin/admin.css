@@ -140,6 +140,13 @@ h3 { margin: 20px 0 8px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
 th { color: var(--doux); font-weight: 500; font-size: .85rem; }
+button.tri { background: transparent; color: inherit; border: 0; padding: 0; font: inherit; text-align: left; white-space: nowrap; }
+button.tri:hover { color: var(--texte); }
+.triable th[aria-sort="ascending"] .tri::after { content: ' ▲'; font-size: .7em; }
+.triable th[aria-sort="descending"] .tri::after { content: ' ▼'; font-size: .7em; }
+.triable th:not([aria-sort="none"]) { color: var(--texte); }
+.triable tr.filtres td { padding: 4px 8px 8px; }
+.triable tr.filtres input, .triable tr.filtres select { width: 100%; min-width: 90px; height: 32px; padding: 4px 8px; font-size: .85rem; }
 tr.cliquable { cursor: pointer; }
 tr.cliquable:hover td { background: var(--carte); }
 .pastille { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--ligne); font-size: .8rem; }

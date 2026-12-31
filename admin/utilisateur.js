@@ -11,7 +11,8 @@ const ROLES_MEMBRE = [['joueur', 'Joueur'], ['gerant', 'Gérant'], ['moderateur'
 const ACTIONS_JOURNAL = { modifier_utilisateur: 'Infos modifiées', ajouter_membre: 'Ajout à une ligue',
   modifier_membre: 'Rôles ou place modifiés', retirer_membre: 'Retrait d’une ligue', inviter_membre: 'Invitation',
   entrer_adhesion: 'Entrée sans réponse', renvoyer_adhesion: 'Invitation renvoyée', annuler_adhesion: 'Invitation annulée',
-  modifier_remplacant: 'Banque générale modifiée', nommer_gerant: 'Nommé gérant', retirer_gerant: 'N’est plus gérant' };
+  modifier_remplacant: 'Banque générale modifiée', inscrire_remplacant: 'Ajout à la banque générale',
+  retirer_remplacant: 'Retrait de la banque générale', nommer_gerant: 'Nommé gérant', retirer_gerant: 'N’est plus gérant' };
 
 const nomRole = (cle) => (ROLES_MEMBRE.find(([c]) => c === cle) || [cle, cle])[1];
 const nomPosition = (choix, code) => (choix.positions.find((p) => p.code === code) || { nom: code }).nom;
@@ -185,7 +186,8 @@ function retirerMembre(u, l) {
   });
 }
 
-function modifierBanque(u, b, choix) {
+// `nouvelle` : la fiche n'existe pas encore, on l'inscrit.
+function modifierBanque(u, b, choix, nouvelle) {
   const positions = new Set(b.positions);
   const regions = new Set(b.regions);
   const calibres = new Map(choix.positions.map((p) => [p.code,
@@ -194,14 +196,29 @@ function modifierBanque(u, b, choix) {
   const rendre = () => zone.replaceChildren(...choix.positions.filter((p) => positions.has(p.code))
     .map((p) => el('label', {}, 'Calibre · ' + p.nom, calibres.get(p.code))));
   rendre();
-  dialogueAdmin('Banque générale · ' + b.nom, [
+  return dialogueAdmin('Banque générale · ' + b.nom, [
     choixMultiples(choix.positions.map((p) => [p.code, p.nom]), positions, rendre), zone,
     el('p', { classe: 'doux' }, 'Régions'),
-    choixMultiples(etat.regions.map((r) => [r.code, r.nom]), regions)], 'Enregistrer', async () => {
-    await enregistrerBanque(u, { ...b, positions: [...positions], regions: [...regions],
+    choixMultiples(etat.regions.map((r) => [r.code, r.nom]), regions)], nouvelle ? 'Ajouter' : 'Enregistrer', async () => {
+    await (nouvelle ? inscrireBanque : enregistrerBanque)(u, { ...b, positions: [...positions], regions: [...regions],
       calibres: Object.fromEntries([...positions].filter((p) => calibres.get(p)?.value).map((p) => [p, calibres.get(p).value])) });
-    return 'Banque générale enregistrée.';
+    return nouvelle ? 'Ajouté à la banque générale.' : 'Banque générale enregistrée.';
   });
+}
+
+const inscrireBanque = (u, b) => rpc('admin_inscrire_remplacant', { p_profil: u.id, p_sport: b.sport,
+  p_positions: b.positions, p_calibres: b.calibres, p_regions: b.regions });
+
+function ajouterALaBanque(u, sport) {
+  return ouvrirDialogue(async () => modifierBanque(u, { sport: sport.sport, nom: sport.nom, positions: [], calibres: {},
+    regions: u.region ? [u.region] : [] }, await rpc('admin_choix_sport', { p_sport: sport.sport }), true));
+}
+
+function retirerDeLaBanque(u, b) {
+  dialogueAdmin('Retirer de la banque générale ?', el('p', {}, nomDe(u) + ' · ' + b.nom), 'Retirer', async () => {
+    await rpc('admin_retirer_remplacant', { p_profil: u.id, p_sport: b.sport });
+    return 'Retiré de la banque générale.';
+  }, true);
 }
 
 const enregistrerBanque = (u, b) => rpc('admin_modifier_remplacant', { p_profil: u.id, p_sport: b.sport,
@@ -272,7 +289,8 @@ function banqueUtilisateur(u, b, choix, touchable) {
   };
   return rangFiche(['Remplaçant · ' + b.nom, b.en_pause ? [' ', el('span', { classe: 'pastille ambre-fond' }, 'En pause')] : null].flat(),
     detail, ...(touchable ? [petitBouton('Modifier', () => modifierBanque(u, b, c)),
-      petitBouton(b.en_pause ? 'Reprendre' : 'Mettre en pause', pause)] : []));
+      petitBouton(b.en_pause ? 'Reprendre' : 'Mettre en pause', pause),
+      petitBouton('Retirer', () => retirerDeLaBanque(u, b), true)] : []));
 }
 
 function compteUtilisateur(u, touchable) {
@@ -315,8 +333,11 @@ async function vueUtilisateur(id) {
     el('div', { classe: 'fiche rangs' }, u.attentes.map((a) => rangAttente(a, lienLigue(a), touchable)),
       u.ligues.map((l) => ligueUtilisateur(u, l, choix, touchable)),
       u.attentes.length || u.ligues.length ? null : el('p', { classe: 'doux' }, 'Aucune ligue.')),
-    u.banques.length ? [el('h3', {}, 'Banque générale'),
-      el('div', { classe: 'fiche rangs' }, u.banques.map((b) => banqueUtilisateur(u, b, choix, touchable)))] : null,
+    el('div', { classe: 'entete-vue' }, el('h3', {}, 'Banque générale'),
+      touchable ? el('div', { classe: 'actions' }, u.sports_banque.map((s) => el('button', { type: 'button',
+        onclick: () => ajouterALaBanque(u, s) }, u.sports_banque.length > 1 ? 'Ajouter · ' + s.nom : 'Ajouter à la banque'))) : null),
+    el('div', { classe: 'fiche rangs' }, u.banques.length ? u.banques.map((b) => banqueUtilisateur(u, b, choix, touchable))
+      : el('p', { classe: 'doux' }, 'N’y est pas.')),
     el('h3', {}, 'Compte'), compteUtilisateur(u, touchable));
 }
 
