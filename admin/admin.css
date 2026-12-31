@@ -364,3 +364,20 @@ button.langue { background: transparent; color: var(--doux); border: 1px solid v
 .fiche label.large { display: grid; gap: 4px; }
 textarea.texte-demarrage { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 8px;
   border: 1px solid var(--ligne); background: var(--fond-2); color: var(--texte); resize: vertical; }
+
+/* La fiche d'une personne : des rangs, leurs gestes à droite. */
+.vue-utilisateur .entete-vue { align-items: center; margin-top: 20px; }
+.vue-utilisateur .entete-vue h3 { margin: 0 0 8px; }
+.vue-utilisateur .entete-vue button { margin-bottom: 8px; }
+.rangs { gap: 0; padding-block: 4px; }
+.rang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--ligne); }
+.rang:last-child { border-bottom: 0; }
+.rang > div:first-child { min-width: 0; flex: 1 1 260px; line-height: 1.6; }
+.rang a { color: var(--texte); font-weight: 600; }
+button.discret.retrait { color: var(--rouge); }
+.choix-multiples { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix-multiples button { background: transparent; color: var(--doux); border: 1px solid var(--ligne);
+  border-radius: 999px; padding: 7px 14px; font-weight: 500; }
+.choix-multiples button[aria-pressed="true"] { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+.reglage-membre { display: grid; gap: 12px; }

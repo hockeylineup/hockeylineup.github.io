@@ -376,14 +376,15 @@ function aller(onglet, ...args) {
   etat.args = args;
   dire('');
   // Les vues sans onglet à elles s'allument sous celui de leur parent.
-  const parent = { ligue: 'ligues', utilisateur: 'utilisateurs', pro_org: 'pro', lecteurs: 'pro' }[onglet] || onglet;
+  const parent = { ligue: 'ligues', utilisateur: 'utilisateurs', journal_utilisateur: 'utilisateurs', pro_org: 'pro', lecteurs: 'pro' }[onglet] || onglet;
   $('onglets').replaceChildren(...ONGLETS.map(([cle, titre]) =>
     el('button', { classe: cle === parent ? 'actif' : '', onclick: () => aller(cle) }, titre)));
   return afficher();
 }
 
 async function afficher() {
-  const vue = { ligue: vueLigue, utilisateur: vueUtilisateur, pro_org: vueOrganisationPro, lecteurs: vueLecteurs }[etat.onglet]
+  const vue = { ligue: vueLigue, utilisateur: vueUtilisateur, journal_utilisateur: vueJournalUtilisateur,
+                pro_org: vueOrganisationPro, lecteurs: vueLecteurs }[etat.onglet]
     || ONGLETS.find(([cle]) => cle === etat.onglet)[2];
   try {
     const contenu = await vue(...(etat.args || []));
@@ -562,48 +563,6 @@ async function vueUtilisateurs(filtre) {
         el('td', {}, u.proprietaire ? el('span', { classe: 'pastille proprio' }, 'Propriétaire')
           : u.admin ? el('span', { classe: 'pastille' }, 'Admin')
           : u.remplacant_commun ? el('span', { classe: 'pastille' }, 'Banque générale') : '')))));
-}
-
-async function vueUtilisateur(id) {
-  const u = await rpc('admin_utilisateur', { p_profil: id });
-  // Le propriétaire est intouchable, et un administrateur n'agit que sur
-  // les comptes ordinaires (la base le refuserait de toute façon).
-  const touchable = !u.proprietaire && (!u.admin || etat.proprietaire);
-  const prenom = el('input', { value: u.prenom || '', disabled: !touchable });
-  const nom = el('input', { value: u.nom || '', disabled: !touchable });
-  const tel = el('input', { value: u.telephone || '', disabled: !touchable });
-
-  return el('section', {},
-    el('button', { classe: 'discret', onclick: () => aller('utilisateurs') }, '← Utilisateurs'),
-    el('h2', {}, nomDe(u), ' ', u.proprietaire ? el('span', { classe: 'pastille proprio' }, 'Propriétaire')
-      : u.admin ? el('span', { classe: 'pastille' }, 'Admin') : ''),
-    el('div', { classe: 'fiche' },
-      el('p', { classe: 'doux' }, u.courriel, ' · inscrit le ', date(u.cree_le),
-        ' · dernière connexion ', date(u.derniere_connexion, true)),
-      el('div', { classe: 'grille' },
-        el('label', {}, 'Prénom', prenom), el('label', {}, 'Nom', nom), el('label', {}, 'Téléphone', tel)),
-      touchable ? el('div', { classe: 'actions' },
-        el('button', { onclick: () => agir('admin_modifier_utilisateur',
-          { p_profil: id, p_prenom: prenom.value, p_nom: nom.value, p_telephone: tel.value },
-          'Compte enregistré.') }, 'Enregistrer'),
-        el('button', { classe: 'danger', onclick: () => {
-          if (confirmer('Supprimer définitivement le compte ' + u.courriel + ' ?', 'SUPPRIMER')) {
-            agir('admin_supprimer_utilisateur', { p_profil: id }, 'Compte supprimé.',
-                 () => aller('utilisateurs'));
-          }
-        } }, 'Supprimer le compte'))
-        : el('p', { classe: 'doux' }, 'Ce compte est protégé.')),
-    el('h3', {}, 'Ligues'),
-    el('div', { classe: 'fiche' }, u.roles.length
-      ? el('ul', { classe: 'simple' }, u.roles.map((r) => el('li', {},
-          el('a', { href: '#', onclick: (ev) => { ev.preventDefault(); aller('ligue', r.ligue_id); } }, r.ligue),
-          ' · ', r.role)))
-      : el('p', { classe: 'doux' }, 'Aucune ligue.')),
-    u.remplacant ? [el('h3', {}, 'Banque générale'), el('div', { classe: 'fiche' },
-      el('p', {}, 'Calibre ', u.remplacant.calibre || '—', ' · positions ',
-        (u.remplacant.positions || []).join(', ') || '—', ' · régions ',
-        (u.remplacant.regions || []).join(', ') || '—', u.remplacant.en_pause ? ' · en pause' : ''))]
-      : null);
 }
 
 async function vueAdmins() {
