@@ -98,12 +98,42 @@ async function ouvrirDialogue(preparer) {
   try { await preparer(); } catch (e) { dire(e.message, true); }
 }
 
+// La fenêtre d'ajout, tout de suite ou par invitation. `reglage()` rend la place
+// choisie, nulle tant qu'elle se charge ; `destination()`, la personne et la ligue.
+function dialogueAjout(titre, entete, reglage, destination) {
+  let invite = false, bouton = null;
+  const aviser = caseAviser();
+  const ligneAviser = el('label', { classe: 'case' }, aviser, 'Aviser la personne');
+  const maniere = segments([['tout', 'Ajouter tout de suite'], ['inviter', 'Envoyer une invitation']], 'tout', (cle) => {
+    invite = cle === 'inviter';
+    maniere.querySelectorAll('button').forEach((b, i) => { const actif = (i === 1) === invite;
+      b.className = actif ? 'actif' : ''; b.setAttribute('aria-selected', String(actif)); });
+    // Une invitation avise toujours, et ne porte pas de numéro.
+    ligneAviser.hidden = invite;
+    if (reglage()) reglage().champNumero.hidden = invite;
+    bouton.textContent = invite ? 'Inviter' : 'Ajouter';
+  });
+  bouton = dialogueAdmin(titre, [...entete, maniere, ligneAviser], 'Ajouter', async () => {
+    if (!reglage()) throw new Error('La ligue se charge encore.');
+    const p = reglage().lire();
+    if (!invite) {
+      await rpc('admin_regler_membre', { ...destination(), ...p, p_aviser: aviser.checked });
+      return 'Ajouté à la ligue.';
+    }
+    if (p.p_roles.length > 1) throw new Error('Une invitation porte un seul rôle.');
+    await rpc('admin_inviter_membre', { ...destination(), p_role: p.p_roles[0],
+      p_position: p.p_position, p_calibre: p.p_calibre, p_equipe: p.p_equipe });
+    return 'Invitation envoyée.';
+  });
+  return { invite: () => invite };
+}
+
 function ajouterALigue(u) {
   return ouvrirDialogue(async () => {
     const dedans = new Set(u.ligues.filter((l) => l.roles.length).map((l) => l.ligue_id));
     const ligues = (await rpc('admin_ligues', { p_recherche: null })).filter((l) => !dedans.has(l.id));
     if (!ligues.length) throw new Error('Cette personne est déjà dans toutes les ligues.');
-    let reglage = null, invite = false, bouton = null;
+    let reglage = null, fenetre = null;
     const zone = el('div', {});
     const ligue = selection(ligues.map((l) => [l.id, l.nom]), ligues[0].id);
     const charger = async () => {
@@ -111,35 +141,13 @@ function ajouterALigue(u) {
       const choix = await rpc('admin_choix_ligue', { p_ligue: demandee });
       if (ligue.value !== demandee) return;
       reglage = reglageMembre(choix, { roles: ['joueur'] });
-      reglage.champNumero.hidden = invite;
+      reglage.champNumero.hidden = !!fenetre && fenetre.invite();
       zone.replaceChildren(reglage.noeud);
     };
     ligue.addEventListener('change', () => { reglage = null; charger().catch((e) => dire(e.message, true)); });
     await charger();
-    const aviser = caseAviser();
-    const ligneAviser = el('label', { classe: 'case' }, aviser, 'Aviser la personne');
-    const maniere = segments([['tout', 'Ajouter tout de suite'], ['inviter', 'Envoyer une invitation']], 'tout', (cle) => {
-      invite = cle === 'inviter';
-      maniere.querySelectorAll('button').forEach((b, i) => { const actif = (i === 1) === invite;
-        b.className = actif ? 'actif' : ''; b.setAttribute('aria-selected', String(actif)); });
-      // Une invitation avise toujours, et ne porte pas de numéro.
-      ligneAviser.hidden = invite;
-      if (reglage) reglage.champNumero.hidden = invite;
-      bouton.textContent = invite ? 'Inviter' : 'Ajouter';
-    });
-    bouton = dialogueAdmin('Ajouter ' + nomDe(u) + ' à une ligue',
-      [el('label', {}, 'Ligue', ligue), zone, maniere, ligneAviser], 'Ajouter', async () => {
-        if (!reglage) throw new Error('La ligue se charge encore.');
-        const p = reglage.lire();
-        if (!invite) {
-          await rpc('admin_regler_membre', { p_profil: u.id, p_ligue: ligue.value, ...p, p_aviser: aviser.checked });
-          return 'Ajouté à la ligue.';
-        }
-        if (p.p_roles.length > 1) throw new Error('Une invitation porte un seul rôle.');
-        await rpc('admin_inviter_membre', { p_profil: u.id, p_ligue: ligue.value, p_role: p.p_roles[0],
-          p_position: p.p_position, p_calibre: p.p_calibre, p_equipe: p.p_equipe });
-        return 'Invitation envoyée.';
-      });
+    fenetre = dialogueAjout('Ajouter ' + nomDe(u) + ' à une ligue', [el('label', {}, 'Ligue', ligue), zone],
+      () => reglage, () => ({ p_profil: u.id, p_ligue: ligue.value }));
   });
 }
 
@@ -230,21 +238,23 @@ const lienLigue = (l) => el('a', { href: '#', onclick: (ev) => { ev.preventDefau
 const petitBouton = (titre, action, danger) =>
   el('button', { type: 'button', classe: 'discret' + (danger ? ' retrait' : ''), onclick: action }, titre);
 
-function attenteUtilisateur(a, touchable) {
+// Une invitation ou une demande sans réponse ; `lien` : la ligue, ou la personne.
+function rangAttente(a, lien, touchable) {
   const regler = (action, message) => () => agir('admin_regler_attente', { p_adhesion: a.id, p_action: action }, message);
   const invitation = a.sens === 'invitation';
-  return rangFiche([lienLigue(a), ' ', el('span', { classe: 'pastille ambre-fond' }, 'En attente')],
+  return rangFiche([lien, ' ', el('span', { classe: 'pastille ambre-fond' }, 'En attente')],
     (invitation ? 'Invitation du ' : 'Demande du ') + date(a.cree_le) + ', sans réponse · ' + nomRole(a.role),
     ...(touchable ? [el('button', { type: 'button', onclick: regler('entrer', 'La personne est dans la ligue.') }, 'Faire entrer'),
       invitation ? petitBouton('Renvoyer', regler('renvoyer', 'Invitation renvoyée.')) : null,
       petitBouton('Annuler', regler('annuler', invitation ? 'Invitation annulée.' : 'Demande annulée.'), true)] : []));
 }
 
+const detailPlace = (l, choix) => [l.position && nomPosition(choix, l.position), l.calibre,
+  l.numero !== null && 'no ' + l.numero, l.equipe].filter(Boolean).join(' · ');
+
 function ligueUtilisateur(u, l, choix, touchable) {
-  const detail = [l.position && nomPosition(choix[l.sport], l.position), l.calibre,
-    l.numero !== null && 'no ' + l.numero, l.equipe].filter(Boolean).join(' · ');
   return rangFiche([lienLigue(l), l.inactif ? [' ', el('span', { classe: 'pastille' }, 'Joueur inactif')] : null,
-    l.roles.map((r) => [' ', el('span', { classe: 'pastille' }, nomRole(r))]).flat()].flat(2), detail,
+    l.roles.map((r) => [' ', el('span', { classe: 'pastille' }, nomRole(r))]).flat()].flat(2), detailPlace(l, choix[l.sport]),
     ...(touchable ? [petitBouton('Modifier', () => modifierMembre(u, l)),
       petitBouton('Retirer', () => retirerMembre(u, l), true)] : []));
 }
@@ -302,7 +312,7 @@ async function vueUtilisateur(id) {
     el('h3', {}, 'Infos'), infosUtilisateur(u, touchable),
     el('div', { classe: 'entete-vue' }, el('h3', {}, 'Ligues'),
       touchable ? el('button', { type: 'button', onclick: () => ajouterALigue(u) }, 'Ajouter à une ligue') : null),
-    el('div', { classe: 'fiche rangs' }, u.attentes.map((a) => attenteUtilisateur(a, touchable)),
+    el('div', { classe: 'fiche rangs' }, u.attentes.map((a) => rangAttente(a, lienLigue(a), touchable)),
       u.ligues.map((l) => ligueUtilisateur(u, l, choix, touchable)),
       u.attentes.length || u.ligues.length ? null : el('p', { classe: 'doux' }, 'Aucune ligue.')),
     u.banques.length ? [el('h3', {}, 'Banque générale'),
