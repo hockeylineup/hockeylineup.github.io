@@ -31,7 +31,7 @@ if (window.top !== window.self) {
 
 const etat = { attente: null, facteur: null, jeton: null, rafraichir: null, expire: 0, courriel: '', proprietaire: false,
                onglet: 'tableau', minuterie: null, regions: [],
-               finances: { periode: 'douze', volet: 'apercu' } };
+               finances: filtresRetenus.finances ??= { periode: 'douze', volet: 'apercu', sens: 'tous' } };
 
 // --- Petits outils -------------------------------------------------------
 const $ = (id) => document.getElementById(id);
@@ -1391,7 +1391,7 @@ async function vueFinances() {
   if (!VOLETS.some(([k]) => k === f0.volet)) f0.volet = 'apercu';
   const [debut, fin] = bornes(f0.periode);
   const mois = moisEntre(debut, fin);
-  const periode = el('select', { classe: 'periode', 'aria-label': 'Période', onchange: (ev) => { f0.periode = ev.target.value; afficher(); } },
+  const periode = el('select', { classe: 'periode', 'aria-label': 'Période', onchange: (ev) => { f0.periode = ev.target.value; retenirFiltres(); afficher(); } },
     PERIODES.map(([k, t]) => el('option', { value: k, selected: f0.periode === k }, t)));
   const etendue = el('span', { classe: 'doux etendue' }, date(jourIso(debut) + 'T12:00:00') + ' – ' + date(jourIso(fin) + 'T12:00:00'));
   let f = null;
@@ -1401,7 +1401,7 @@ async function vueFinances() {
   const tete = el('div', { classe: 'tete-finances' },
     el('div', {}, el('h2', {}, 'Finances'), etendue),
     el('div', { classe: 'actions' }, periode, nouvelle));
-  const onglets = segments(VOLETS, f0.volet, (k) => { f0.volet = k; afficher(); });
+  const onglets = segments(VOLETS, f0.volet, (k) => { f0.volet = k; retenirFiltres(); afficher(); });
   let corps;
   if (f0.volet === 'jetons') corps = await financesJetons(debut, fin, mois);
   else if (f0.volet === 'ligues') corps = financesLigues(f.ligues);
@@ -1474,7 +1474,7 @@ function tableEcritures(liste, categorie, avecActions) {
 }
 
 function transactions(f, categorie) {
-  const filtre = { sens: 'tous', texte: '' };
+  const filtre = { sens: etat.finances.sens || 'tous', texte: '' };
   const zone = el('div');
   const champ = el('input', { type: 'search', placeholder: 'Rechercher une description ou une catégorie' });
   const rendre = () => {
@@ -1489,8 +1489,10 @@ function transactions(f, categorie) {
       : f.ecritures.length ? el('p', { classe: 'vide-graphe doux' }, 'Aucune transaction ne correspond.') : etatVide(f.categories)));
   };
   champ.addEventListener('input', () => { filtre.texte = champ.value.trim(); rendre(); });
-  const sens = segments([['tous', 'Toutes'], ['revenu', 'Revenus'], ['depense', 'Dépenses']], 'tous', (k) => {
-    filtre.sens = k; sens.querySelectorAll('button').forEach((b, i) => b.className = ['tous', 'revenu', 'depense'][i] === k ? 'actif' : '');
+  const sens = segments([['tous', 'Toutes'], ['revenu', 'Revenus'], ['depense', 'Dépenses']], filtre.sens, (k) => {
+    filtre.sens = etat.finances.sens = k;
+    retenirFiltres();
+    sens.querySelectorAll('button').forEach((b, i) => b.className = ['tous', 'revenu', 'depense'][i] === k ? 'actif' : '');
     rendre();
   });
   sens.classList.add('petits');
