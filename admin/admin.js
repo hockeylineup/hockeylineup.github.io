@@ -430,16 +430,28 @@ async function vueTableau() {
 async function vueLigues(filtre) {
   await chargerRegions();
   const ligues = await rpc('admin_ligues', { p_recherche: filtre || null });
+  // L'étoile, à soi seul : la ligue reste en haut, sur tous ses appareils.
+  const etoile = (l) => el('button', { type: 'button', classe: 'etoile', 'aria-label': 'Favori : ' + l.nom, 'aria-pressed': String(!!l.favori),
+    onclick: (ev) => {
+      ev.stopPropagation();
+      agir('admin_favori_ligue', { p_ligue: l.id, p_favori: !l.favori }, l.favori ? 'Retirée des favoris.' : 'Ajoutée aux favoris.', () => {
+        l.favori = !l.favori;
+        const ancienne = liste;
+        ancienne.replaceWith(liste = faireListe());
+      });
+    } }, l.favori ? '★' : '☆');
+  const faireListe = () => listeTriable('ligues', [
+    { titre: '★', valeur: (l) => (l.favori ? 0 : 1), montre: etoile },
+    { titre: 'Nom', valeur: (l) => l.nom, filtre: 'texte' },
+    { titre: 'Région', valeur: (l) => (l.region ? nomRegion(l.region) : ''), montre: (l) => nomRegion(l.region), filtre: 'choix' },
+    { titre: 'Gérants', valeur: (l) => l.gerants, montre: (l) => l.gerants || '—', filtre: 'texte' },
+    { titre: 'Joueurs', valeur: (l) => l.joueurs }, { titre: 'Saisons', valeur: (l) => l.saisons },
+    { titre: 'Équipes', valeur: (l) => l.equipes },
+    { titre: 'Créée', valeur: (l) => l.cree_le, montre: (l) => date(l.cree_le) },
+  ], ligues, (l) => aller('ligue', l.id), (l) => !!l.favori);
+  let liste = faireListe();
   return el('section', {}, el('h2', {}, 'Ligues (' + ligues.length + ')'),
-    recherche(filtre, (v) => aller('ligues', v)),
-    listeTriable('ligues', [
-      { titre: 'Nom', valeur: (l) => l.nom, filtre: 'texte' },
-      { titre: 'Région', valeur: (l) => (l.region ? nomRegion(l.region) : ''), montre: (l) => nomRegion(l.region), filtre: 'choix' },
-      { titre: 'Gérants', valeur: (l) => l.gerants, montre: (l) => l.gerants || '—', filtre: 'texte' },
-      { titre: 'Joueurs', valeur: (l) => l.joueurs }, { titre: 'Saisons', valeur: (l) => l.saisons },
-      { titre: 'Équipes', valeur: (l) => l.equipes },
-      { titre: 'Créée', valeur: (l) => l.cree_le, montre: (l) => date(l.cree_le) },
-    ], ligues, (l) => aller('ligue', l.id)));
+    recherche(filtre, (v) => aller('ligues', v)), liste);
 }
 
 // --- Tournois (22 décembre 2026) ---------------------------------------------

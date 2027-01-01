@@ -147,6 +147,8 @@ button.tri:hover { color: var(--texte); }
 .triable th:not([aria-sort="none"]) { color: var(--texte); }
 .triable tr.filtres td { padding: 4px 8px 8px; }
 .triable tr.filtres input, .triable tr.filtres select { width: 100%; min-width: 90px; height: 32px; padding: 4px 8px; font-size: .85rem; }
+button.etoile { background: transparent; border: 0; padding: 4px 8px; font-size: 1.2rem; line-height: 1; color: var(--doux); }
+button.etoile[aria-pressed="true"] { color: #f5b301; }
 tr.cliquable { cursor: pointer; }
 tr.cliquable:hover td { background: var(--carte); }
 .pastille { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--ligne); font-size: .8rem; }

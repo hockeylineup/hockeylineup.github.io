@@ -38,7 +38,8 @@ function comparerValeurs(a, b, inverse) {
 // `colonnes` : { titre, valeur(x), montre(x)?, filtre? }. `valeur` classe la
 // ligne ; `montre` rend la cellule si elle diffère. `filtre` : 'texte',
 // 'choix' (`valeur` peut alors rendre une liste de choix), ou rien.
-function listeTriable(cle, colonnes, donnees, ouvrir) {
+// `epinglee(x)` : toujours en haut, même si un filtre l'écarterait.
+function listeTriable(cle, colonnes, donnees, ouvrir, epinglee = () => false) {
   const reglage = filtresRetenus[cle] ??= { tri: null, inverse: false, filtres: {} };
   const corps = el('tbody', {});
   const compte = el('p', { classe: 'doux', role: 'status' });
@@ -53,10 +54,11 @@ function listeTriable(cle, colonnes, donnees, ouvrir) {
     return c.filtre === 'choix' ? enListe(c, x).map(String).includes(f) : sansAccent(texteDe(c, x)).includes(sansAccent(f));
   };
   const rendre = () => {
-    const vues = donnees.filter((x) => colonnes.every((c) => passe(c, x)));
+    const vues = donnees.filter((x) => epinglee(x) || colonnes.every((c) => passe(c, x)));
     const c = colonnes.find((col) => col.titre === reglage.tri);
     const cleTri = (x) => { const v = c.valeur(x); return Array.isArray(v) ? v.join(' ') : v; };
     if (c) vues.sort((a, b) => comparerValeurs(cleTri(a), cleTri(b), reglage.inverse));
+    vues.sort((a, b) => epinglee(b) - epinglee(a));
     corps.replaceChildren(...vues.map((x) => el('tr', ouvrir ? { classe: 'cliquable', onclick: () => ouvrir(x) } : {},
       colonnes.map((col) => el('td', {}, [col.montre ? col.montre(x) : col.valeur(x)].flat())))));
     compte.textContent = vues.length === donnees.length ? '' : vues.length + ' sur ' + donnees.length;
